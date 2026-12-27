@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Search, UserPlus, Sparkles } from 'lucide-react';
 import { ContactRecord } from '../data/contacts';
 import { ContactCard } from './ContactCard';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface HomeViewProps {
   contacts: ContactRecord[];
@@ -81,13 +82,16 @@ export function HomeView({
         <h2 className="font-headline text-[17px] leading-[22px] font-semibold text-on-surface">
           {query.trim() ? 'Matching contacts' : 'Saved contacts'}
         </h2>
-        <button
-          type="button"
-          onClick={onViewAll}
-          className="font-label text-xs font-medium text-primary hover:underline cursor-pointer whitespace-nowrap py-1 tabular-nums"
-        >
-          View all ({contacts.length})
-        </button>
+        <div className="flex items-center gap-3">
+          <PWAInstallButton variant="compact" />
+          <button
+            type="button"
+            onClick={onViewAll}
+            className="font-label text-xs font-medium text-primary hover:underline cursor-pointer whitespace-nowrap py-1 tabular-nums"
+          >
+            View all ({contacts.length})
+          </button>
+        </div>
       </div>
 
       {loading ? (

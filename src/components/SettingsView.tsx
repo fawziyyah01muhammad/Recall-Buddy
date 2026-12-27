@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { User } from 'firebase/auth';
 import { Download, LogIn, LogOut, RotateCcw, Sparkles } from 'lucide-react';
 import { ContactRecord } from '../data/contacts';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface SettingsViewProps {
   user: User | null;
@@ -191,6 +192,8 @@ export function SettingsView({
           </p>
         )}
       </section>
+
+      <PWAInstallButton variant="card" />
     </div>
   );
 }

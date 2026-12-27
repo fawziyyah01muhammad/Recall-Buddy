@@ -55,6 +55,24 @@ function RecallBuddyApp() {
     return unsubscribe;
   }, []);
 
+  useEffect(() => {
+    const handleOffline = () => {
+      setOfflineNotice('You are offline. Changes will sync when connected.');
+    };
+    const handleOnline = () => {
+      setOfflineNotice(null);
+    };
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      handleOffline();
+    }
+    window.addEventListener('offline', handleOffline);
+    window.addEventListener('online', handleOnline);
+    return () => {
+      window.removeEventListener('offline', handleOffline);
+      window.removeEventListener('online', handleOnline);
+    };
+  }, []);
+
   const uid = user?.uid ?? null;
 
   useEffect(() => {
