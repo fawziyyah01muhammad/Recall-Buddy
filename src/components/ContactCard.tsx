@@ -1,5 +1,6 @@
-import { Calendar, ChevronRight, MapPin } from 'lucide-react';
+import { Calendar, ChevronRight, MapPin, Phone } from 'lucide-react';
 import { ContactRecord, formatShortDate } from '../data/contacts';
+import { buildTelHref } from '../lib/phoneContacts';
 import { Avatar } from './Avatar';
 
 interface ContactCardProps {
@@ -9,10 +10,20 @@ interface ContactCardProps {
 }
 
 export function ContactCard({ contact, isSelected = false, onSelect }: ContactCardProps) {
+  const telHref = buildTelHref(contact.phone);
+
   return (
-    <button
-      type="button"
+    <article
       onClick={() => onSelect(contact.id)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onSelect(contact.id);
+        }
+      }}
+      role="button"
+      tabIndex={0}
+      aria-label={`View details for ${contact.name}`}
       className={`w-full text-left rounded-2xl border p-4 flex flex-col gap-3 transition-colors duration-150 ease-out cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
         isSelected
           ? 'bg-surface-container-low border-primary/50'
@@ -26,13 +37,19 @@ export function ContactCard({ contact, isSelected = false, onSelect }: ContactCa
           size="md"
           className="ring-2 ring-surface-container-lowest"
         />
-        <div className="min-w-0 flex-1">
-          <h3 className="font-title text-[17px] leading-[22px] font-semibold text-on-surface truncate">
+        <div className="min-w-0 flex-1 flex flex-col items-start gap-0.5">
+          <h3 className="font-title text-[17px] leading-[22px] font-semibold text-on-surface truncate max-w-full">
             {contact.name}
           </h3>
-          <p className="font-mono text-[13px] leading-[18px] text-on-surface-variant tabular-nums truncate">
-            {contact.phone}
-          </p>
+          <a
+            href={telHref}
+            onClick={(e) => e.stopPropagation()}
+            aria-label={`Call ${contact.name} at ${contact.phone}`}
+            className="inline-flex items-center gap-1.5 font-mono text-[13px] leading-[18px] text-primary hover:underline tabular-nums max-w-full rounded-md py-0.5 focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            <Phone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">{contact.phone}</span>
+          </a>
         </div>
         <ChevronRight
           className="w-5 h-5 text-on-surface-variant shrink-0"
@@ -50,6 +67,6 @@ export function ContactCard({ contact, isSelected = false, onSelect }: ContactCa
           <span className="truncate">{contact.whereMet}</span>
         </span>
       </div>
-    </button>
+    </article>
   );
 }

@@ -329,7 +329,22 @@ function RecallBuddyApp() {
         )}
 
         {screen === 'add' && (
-          <AddContactView onBack={handleBack} onSave={handleCreateContact} />
+          <AddContactView
+            existingContacts={contacts}
+            onBack={handleBack}
+            onSave={handleCreateContact}
+            onUpdateExisting={async (contactId, input) => {
+              await handleUpdateContact(contactId, input);
+              setSelectedContactId(contactId);
+              setTimeout(() => {
+                setScreen('details');
+              }, 450);
+            }}
+            onOpenExisting={(contactId) => {
+              setSelectedContactId(contactId);
+              setScreen('details');
+            }}
+          />
         )}
 
         {screen === 'details' && selectedContact && (

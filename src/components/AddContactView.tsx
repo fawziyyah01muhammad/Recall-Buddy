@@ -1,52 +1,91 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useMemo, useState } from 'react';
 import {
+  AlertCircle,
   ArrowLeft,
+  BookUser,
   Calendar,
   CheckCircle2,
   MapPin,
   Phone,
+  ShieldCheck,
   User as UserIcon,
 } from 'lucide-react';
 import {
   AvatarKey,
   CONTACT_LIMITS,
   ContactInput,
+  ContactRecord,
   PHONE_PICKER_PRESETS,
+  formatShortDate,
   getTodayIso,
   getYesterdayIso,
   sanitizeContactInput,
 } from '../data/contacts';
+import {
+  findDuplicateContact,
+  isContactPickerSupported,
+  pickNativeContact,
+} from '../lib/phoneContacts';
 import { Avatar } from './Avatar';
 
 interface AddContactViewProps {
+  existingContacts: ContactRecord[];
   onBack: () => void;
   onSave: (input: ContactInput) => Promise<void>;
+  onUpdateExisting: (contactId: string, input: ContactInput) => Promise<void>;
+  onOpenExisting: (contactId: string) => void;
 }
 
-export function AddContactView({ onBack, onSave }: AddContactViewProps) {
+export function AddContactView({
+  existingContacts,
+  onBack,
+  onSave,
+  onUpdateExisting,
+  onOpenExisting,
+}: AddContactViewProps) {
   const today = getTodayIso();
   const yesterday = getYesterdayIso();
+  const pickerSupported = useMemo(() => isContactPickerSupported(), []);
 
   const [selectedPresetId, setSelectedPresetId] = useState<string>(
-    PHONE_PICKER_PRESETS[0].id
+    pickerSupported ? 'native' : PHONE_PICKER_PRESETS[0].id
   );
-  const [name, setName] = useState(PHONE_PICKER_PRESETS[0].name);
-  const [phone, setPhone] = useState(PHONE_PICKER_PRESETS[0].phone);
+  const [name, setName] = useState(
+    pickerSupported ? '' : PHONE_PICKER_PRESETS[0].name
+  );
+  const [phone, setPhone] = useState(
+    pickerSupported ? '' : PHONE_PICKER_PRESETS[0].phone
+  );
+  const [nativePhones, setNativePhones] = useState<string[]>([]);
   const [avatarKey, setAvatarKey] = useState<AvatarKey>(
-    PHONE_PICKER_PRESETS[0].avatarKey
+    pickerSupported ? 'initials' : PHONE_PICKER_PRESETS[0].avatarKey
   );
   const [dateMet, setDateMet] = useState(today);
   const [whereMet, setWhereMet] = useState('');
   const [notes, setNotes] = useState('');
+  const [pickerNotice, setPickerNotice] = useState<string | null>(
+    pickerSupported
+      ? null
+      : 'Native phone contact picker is available in Android Chrome. Pick a sample below or enter a contact manually.'
+  );
+  const [picking, setPicking] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [savedBanner, setSavedBanner] = useState(false);
+  const [savedMessage, setSavedMessage] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   const isCustomMode = selectedPresetId === 'custom';
+  const isNativeMode = selectedPresetId === 'native';
+
+  const duplicateMatch = useMemo(() => {
+    if (!phone.trim()) return null;
+    return findDuplicateContact(existingContacts, phone);
+  }, [existingContacts, phone]);
 
   const handleSelectPreset = (presetId: string) => {
     setError(null);
-    setSavedBanner(false);
+    setSavedMessage(null);
+    setPickerNotice(null);
+    setNativePhones([]);
     setSelectedPresetId(presetId);
     if (presetId === 'custom') {
       setName('');
@@ -62,10 +101,49 @@ export function AddContactView({ onBack, onSave }: AddContactViewProps) {
     }
   };
 
+  const handlePickNativeContact = async () => {
+    setError(null);
+    setSavedMessage(null);
+    setPickerNotice(null);
+    setPicking(true);
+
+    try {
+      const result = await pickNativeContact();
+      if (result.status === 'cancelled') {
+        return;
+      }
+      if (result.status === 'selected') {
+        setSelectedPresetId('native');
+        setName(result.name);
+        setNativePhones(result.phones);
+        setPhone(result.phones[0] ?? '');
+        setAvatarKey('initials');
+        if (!result.phones.length) {
+          setPickerNotice(
+            'This contact has no saved phone number. Please enter one below.'
+          );
+          setSelectedPresetId('custom');
+        }
+        return;
+      }
+
+      setPickerNotice(result.message);
+      if (
+        result.status === 'unsupported' ||
+        result.status === 'blocked' ||
+        result.status === 'empty'
+      ) {
+        setSelectedPresetId('custom');
+      }
+    } finally {
+      setPicking(false);
+    }
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError(null);
-    setSavedBanner(false);
+    setSavedMessage(null);
 
     const result = sanitizeContactInput({
       name,
@@ -82,16 +160,33 @@ export function AddContactView({ onBack, onSave }: AddContactViewProps) {
 
     setSaving(true);
     try {
-      await onSave(result.data);
-      setSavedBanner(true);
+      if (duplicateMatch) {
+        await onUpdateExisting(duplicateMatch.id, {
+          ...result.data,
+          avatarKey:
+            duplicateMatch.avatarKey !== 'initials'
+              ? duplicateMatch.avatarKey
+              : result.data.avatarKey,
+        });
+        setSavedMessage(
+          `Updated ${duplicateMatch.name}'s meeting details (no duplicate created).`
+        );
+      } else {
+        await onSave(result.data);
+        setSavedMessage('Saved to Recall Buddy.');
+      }
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : 'Could not save contact. Please try again.'
+        err instanceof Error
+          ? err.message
+          : 'Could not save contact. Please try again.'
       );
     } finally {
       setSaving(false);
     }
   };
+
+  const hasSelectedDetails = Boolean(name.trim() || phone.trim());
 
   return (
     <div className="max-w-xl mx-auto w-full flex flex-col gap-5">
@@ -119,7 +214,43 @@ export function AddContactView({ onBack, onSave }: AddContactViewProps) {
           </span>
         </div>
 
-        <div className="grid grid-cols-4 gap-2">
+        <button
+          type="button"
+          disabled={picking}
+          onClick={() => void handlePickNativeContact()}
+          className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-secondary-container text-on-secondary-container px-5 py-3 min-h-[48px] font-label text-sm font-semibold hover:bg-primary-container hover:text-on-primary-container transition-colors focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-60 cursor-pointer"
+        >
+          <BookUser className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span>
+            {picking
+              ? 'Opening phone contacts...'
+              : pickerSupported
+              ? 'Choose from phone contacts'
+              : 'Try phone contact picker'}
+          </span>
+        </button>
+
+        <p className="flex items-start gap-1.5 font-body text-xs text-on-surface-variant px-1">
+          <ShieldCheck
+            className="w-4 h-4 text-primary shrink-0 mt-0.5"
+            aria-hidden="true"
+          />
+          <span>
+            Only the single contact you pick is read (name &amp; phone number). Your
+            address book is never uploaded or modified.
+          </span>
+        </p>
+
+        {pickerNotice && (
+          <p
+            role="status"
+            className="rounded-xl bg-surface-container-low text-on-secondary-container border border-outline-variant/25 px-4 py-2.5 font-body text-xs"
+          >
+            {pickerNotice}
+          </p>
+        )}
+
+        <div className="grid grid-cols-4 gap-2 pt-1">
           {PHONE_PICKER_PRESETS.map((preset) => {
             const active = selectedPresetId === preset.id;
             return (
@@ -156,7 +287,7 @@ export function AddContactView({ onBack, onSave }: AddContactViewProps) {
               <UserIcon className="w-5 h-5" aria-hidden="true" />
             </div>
             <span className="font-label text-xs font-medium leading-tight">
-              Custom
+              Manual
             </span>
           </button>
         </div>
@@ -171,19 +302,78 @@ export function AddContactView({ onBack, onSave }: AddContactViewProps) {
         />
         <div className="min-w-0 flex-1 flex flex-col gap-0.5">
           <span className="font-label text-xs font-medium text-primary">
-            Selected contact
+            {isNativeMode && hasSelectedDetails
+              ? 'From your phone contacts'
+              : 'Selected contact'}
           </span>
           <h2 className="font-headline text-xl font-semibold text-on-surface truncate">
-            {name.trim() || 'New Contact'}
+            {name.trim() || 'No contact selected yet'}
           </h2>
           <p className="font-mono text-[13px] text-on-surface-variant tabular-nums truncate">
-            {phone.trim() || 'Enter phone number below'}
+            {phone.trim() || 'Pick a contact above or enter manually'}
           </p>
         </div>
       </article>
 
+      {nativePhones.length > 1 && (
+        <div className="flex flex-col gap-2">
+          <span className="font-label text-xs font-semibold text-on-surface">
+            This contact has multiple numbers — pick one:
+          </span>
+          <div className="flex flex-wrap gap-2">
+            {nativePhones.map((num) => (
+              <button
+                key={num}
+                type="button"
+                onClick={() => setPhone(num)}
+                className={`rounded-full px-3.5 py-1.5 font-mono text-xs tabular-nums border transition-colors cursor-pointer ${
+                  phone === num
+                    ? 'bg-secondary-container border-primary/50 text-on-secondary-container font-medium'
+                    : 'bg-surface-container-lowest border-outline-variant/40 text-on-surface hover:bg-surface-container-low'
+                }`}
+              >
+                {num}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {duplicateMatch && (
+        <div
+          role="status"
+          className="rounded-2xl bg-secondary-container/75 border border-primary/30 p-4 flex flex-col gap-2.5"
+        >
+          <div className="flex items-start gap-2.5">
+            <AlertCircle
+              className="w-5 h-5 text-primary shrink-0 mt-0.5"
+              aria-hidden="true"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="font-label text-sm font-semibold text-on-surface">
+                Already saved as {duplicateMatch.name}
+              </p>
+              <p className="font-body text-xs text-on-secondary-container">
+                Previously met at {duplicateMatch.whereMet} on{' '}
+                {formatShortDate(duplicateMatch.dateMet)}. Saving will update this
+                record instead of creating a duplicate.
+              </p>
+            </div>
+          </div>
+          <div>
+            <button
+              type="button"
+              onClick={() => onOpenExisting(duplicateMatch.id)}
+              className="font-label text-xs font-semibold text-primary hover:underline cursor-pointer"
+            >
+              View existing contact
+            </button>
+          </div>
+        </div>
+      )}
+
       <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-5">
-        {isCustomMode && (
+        {(isCustomMode || (isNativeMode && !phone.trim())) && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <label className="w-full flex flex-col gap-2">
               <span className="font-label text-sm font-semibold text-on-surface">
@@ -319,17 +509,23 @@ export function AddContactView({ onBack, onSave }: AddContactViewProps) {
             disabled={saving}
             className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary px-6 py-4 font-label text-sm font-semibold transition-colors duration-150 hover:bg-on-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98] disabled:opacity-60 cursor-pointer"
           >
-            <span>{saving ? 'Saving...' : 'Save'}</span>
+            <span>
+              {saving
+                ? 'Saving...'
+                : duplicateMatch
+                ? 'Update existing contact'
+                : 'Save'}
+            </span>
           </button>
         </div>
 
-        {savedBanner && (
+        {savedMessage && (
           <div
             role="status"
             className="rounded-xl bg-secondary-container text-on-secondary-container px-4 py-3 flex items-center gap-2.5"
           >
             <CheckCircle2 className="w-5 h-5 text-primary shrink-0" aria-hidden="true" />
-            <span className="font-body text-sm">Saved to Recall Buddy.</span>
+            <span className="font-body text-sm">{savedMessage}</span>
           </div>
         )}
       </form>
