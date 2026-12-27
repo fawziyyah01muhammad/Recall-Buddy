@@ -17,6 +17,7 @@ import {
   sanitizeContactInput,
 } from '../data/contacts';
 import { db, handleFirestoreError, OperationType } from './firebase';
+import { findDuplicateContact } from './phoneContacts';
 
 const LOCAL_STORAGE_KEY = 'recall_buddy_preview_contacts_v2';
 
@@ -169,4 +170,40 @@ export async function deleteContactRemote(
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
+}
+
+export async function syncLocalContactsToRemote(
+  uid: string,
+  localContacts: ContactRecord[],
+  existingRemote: ContactRecord[]
+): Promise<{ uploaded: number; remaining: ContactRecord[] }> {
+  const toUpload = localContacts.filter((local) => {
+    if (!local.name.trim() || !local.phone.trim() || !local.dateMet.trim() || !local.whereMet.trim()) {
+      return false;
+    }
+    return !findDuplicateContact(existingRemote, local.phone);
+  });
+
+  if (toUpload.length === 0) {
+    return { uploaded: 0, remaining: [] };
+  }
+
+  let uploaded = 0;
+  const remaining: ContactRecord[] = [];
+  for (const contact of toUpload) {
+    try {
+      await createContactRemote(uid, {
+        name: contact.name,
+        phone: contact.phone,
+        avatarKey: contact.avatarKey,
+        dateMet: contact.dateMet,
+        whereMet: contact.whereMet,
+        notes: contact.notes,
+      });
+      uploaded += 1;
+    } catch {
+      remaining.push(contact);
+    }
+  }
+  return { uploaded, remaining };
 }

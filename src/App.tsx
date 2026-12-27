@@ -1,18 +1,23 @@
-import { useCallback, useEffect, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
-import { X } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { signOut, onAuthStateChanged, User } from 'firebase/auth';
+import { CheckCircle2, Loader2, X } from 'lucide-react';
 import {
   ContactInput,
   ContactRecord,
   makeSafeDocId,
 } from './data/contacts';
-import { auth, googleProvider } from './lib/firebase';
+import {
+  auth,
+  completeRedirectSignIn,
+  signInWithGoogle,
+} from './lib/firebase';
 import {
   createContactRemote,
   deleteContactRemote,
   loadLocalContacts,
   saveLocalContacts,
   subscribeUserContacts,
+  syncLocalContactsToRemote,
   updateContactRemote,
 } from './lib/contactsService';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -40,6 +45,15 @@ function RecallBuddyApp() {
   const [selectedContactId, setSelectedContactId] = useState<string | null>(null);
   const [syncBannerDismissed, setSyncBannerDismissed] = useState(false);
 
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [authNotice, setAuthNotice] = useState<string | null>(null);
+  const [syncingLocal, setSyncingLocal] = useState(false);
+
+  const migratedForUidRef = useRef<string | null>(null);
+  const localContactsRef = useRef<ContactRecord[]>(localContacts);
+  localContactsRef.current = localContacts;
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
       setUser(nextUser);
@@ -47,9 +61,31 @@ function RecallBuddyApp() {
       if (!nextUser) {
         setRemoteContacts([]);
         setLoadingRemote(false);
+        migratedForUidRef.current = null;
       }
     });
     return unsubscribe;
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    completeRedirectSignIn()
+      .then((cred) => {
+        if (active && cred?.user) {
+          setAuthError(null);
+          setAuthNotice(`Signed in as ${cred.user.email || cred.user.displayName || 'Google user'}.`);
+        }
+      })
+      .catch((err) => {
+        if (active) {
+          setAuthError(
+            err instanceof Error ? err.message : 'Google sign-in could not be completed.'
+          );
+        }
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -82,6 +118,30 @@ function RecallBuddyApp() {
         setRemoteContacts(items);
         setLoadingRemote(false);
         setOfflineNotice(null);
+
+        if (migratedForUidRef.current !== uid) {
+          migratedForUidRef.current = uid;
+          const pendingLocal = localContactsRef.current;
+          if (pendingLocal.length > 0) {
+            setSyncingLocal(true);
+            void syncLocalContactsToRemote(uid, pendingLocal, items)
+              .then(({ uploaded, remaining }) => {
+                setLocalContacts(remaining);
+                saveLocalContacts(remaining);
+                if (uploaded > 0) {
+                  setAuthNotice(
+                    `Synced ${uploaded} ${uploaded === 1 ? 'contact' : 'contacts'} from this device to your Google account.`
+                  );
+                }
+              })
+              .catch(() => {
+                // Keep local contacts intact for the next sign-in/sync attempt
+              })
+              .finally(() => {
+                setSyncingLocal(false);
+              });
+          }
+        }
       },
       (err) => {
         setLoadingRemote(false);
@@ -147,13 +207,41 @@ function RecallBuddyApp() {
   }, [previousTab]);
 
   const handleSignIn = useCallback(async () => {
-    await signInWithPopup(auth, googleProvider);
+    setAuthError(null);
+    setAuthNotice(null);
+    setAuthBusy(true);
+    try {
+      const cred = await signInWithGoogle();
+      if (cred?.user) {
+        setAuthNotice(
+          `Signed in as ${cred.user.email || cred.user.displayName || 'Google user'}. Your contacts are synced.`
+        );
+      }
+    } catch (err) {
+      setAuthError(
+        err instanceof Error ? err.message : 'Google sign-in could not be completed.'
+      );
+    } finally {
+      setAuthBusy(false);
+    }
   }, []);
 
   const handleSignOut = useCallback(async () => {
-    await signOut(auth);
-    setSelectedContactId(null);
-    setScreen('home');
+    setAuthError(null);
+    setAuthNotice(null);
+    setAuthBusy(true);
+    try {
+      await signOut(auth);
+      setSelectedContactId(null);
+      setScreen('home');
+      setAuthNotice('Signed out. Cloud contacts remain safely saved in your Google account.');
+    } catch (err) {
+      setAuthError(
+        err instanceof Error ? err.message : 'Could not sign out right now. Please try again.'
+      );
+    } finally {
+      setAuthBusy(false);
+    }
   }, []);
 
   const handleCreateContact = useCallback(
@@ -259,6 +347,43 @@ function RecallBuddyApp() {
           </div>
         )}
 
+        {authError && screen !== 'settings' && (
+          <div
+            role="alert"
+            className="mb-4 rounded-2xl bg-error-container text-on-error-container px-4 py-3 flex items-start justify-between gap-3"
+          >
+            <p className="font-body text-xs sm:text-sm min-w-0">{authError}</p>
+            <button
+              type="button"
+              aria-label="Dismiss sign-in error"
+              onClick={() => setAuthError(null)}
+              className="text-on-error-container/80 hover:text-on-error-container p-1 rounded-full cursor-pointer shrink-0"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
+        {authNotice && screen !== 'settings' && (
+          <div
+            role="status"
+            className="mb-4 rounded-2xl bg-secondary-container text-on-secondary-container px-4 py-2.5 flex items-center justify-between gap-3"
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <CheckCircle2 className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+              <p className="font-body text-xs sm:text-sm min-w-0">{authNotice}</p>
+            </div>
+            <button
+              type="button"
+              aria-label="Dismiss notice"
+              onClick={() => setAuthNotice(null)}
+              className="text-on-secondary-container/80 hover:text-on-secondary-container p-1 rounded-full cursor-pointer shrink-0"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
         {!user && authReady && !syncBannerDismissed && screen === 'home' && (
           <div className="mb-4 rounded-2xl bg-surface-container-low border border-outline-variant/30 px-4 py-2.5 flex items-center justify-between gap-3">
             <p className="font-body text-xs sm:text-sm text-on-secondary-container min-w-0">
@@ -267,10 +392,12 @@ function RecallBuddyApp() {
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
+                disabled={authBusy}
                 onClick={() => void handleSignIn()}
-                className="font-label text-xs font-semibold text-primary hover:underline cursor-pointer whitespace-nowrap py-1"
+                className="inline-flex items-center gap-1.5 font-label text-xs font-semibold text-primary hover:underline cursor-pointer whitespace-nowrap py-1 disabled:opacity-60"
               >
-                Sign in to sync
+                {authBusy && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
+                <span>{authBusy ? 'Signing in...' : 'Sign in to sync'}</span>
               </button>
               <button
                 type="button"
@@ -346,6 +473,10 @@ function RecallBuddyApp() {
           <SettingsView
             user={user}
             authLoading={!authReady}
+            authBusy={authBusy}
+            syncing={syncingLocal || Boolean(user && loadingRemote)}
+            authError={authError}
+            authNotice={authNotice}
             contacts={contacts}
             onSignIn={handleSignIn}
             onSignOut={handleSignOut}

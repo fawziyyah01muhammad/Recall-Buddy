@@ -1,12 +1,16 @@
 import { useState } from 'react';
 import { User } from 'firebase/auth';
-import { Download, LogIn, LogOut } from 'lucide-react';
+import { CheckCircle2, Download, Loader2, LogIn, LogOut } from 'lucide-react';
 import { ContactRecord } from '../data/contacts';
 import { PWAInstallButton } from './PWAInstallButton';
 
 interface SettingsViewProps {
   user: User | null;
   authLoading: boolean;
+  authBusy: boolean;
+  syncing: boolean;
+  authError: string | null;
+  authNotice: string | null;
   contacts: ContactRecord[];
   onSignIn: () => Promise<void>;
   onSignOut: () => Promise<void>;
@@ -15,23 +19,19 @@ interface SettingsViewProps {
 export function SettingsView({
   user,
   authLoading,
+  authBusy,
+  syncing,
+  authError,
+  authNotice,
   contacts,
   onSignIn,
   onSignOut,
 }: SettingsViewProps) {
   const [feedback, setFeedback] = useState<string | null>(null);
-  const [authError, setAuthError] = useState<string | null>(null);
 
   const handleSignInClick = async () => {
-    setAuthError(null);
     setFeedback(null);
-    try {
-      await onSignIn();
-    } catch (err) {
-      setAuthError(
-        err instanceof Error ? err.message : 'Google sign-in could not be completed.'
-      );
-    }
+    await onSignIn();
   };
 
   const handleExportCsv = () => {
@@ -103,21 +103,52 @@ export function SettingsView({
           </p>
         )}
 
+        {authNotice && !authError && (
+          <p
+            role="status"
+            className="rounded-xl bg-secondary-container text-on-secondary-container px-4 py-2.5 font-body text-sm flex items-center gap-2"
+          >
+            <CheckCircle2 className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+            <span>{authNotice}</span>
+          </p>
+        )}
+
+        {user && (
+          <p className="font-label text-xs text-primary flex items-center gap-1.5">
+            {syncing ? (
+              <>
+                <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" aria-hidden="true" />
+                <span>Syncing contacts with your Google account...</span>
+              </>
+            ) : (
+              <>
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Cloud sync active</span>
+              </>
+            )}
+          </p>
+        )}
+
         {!user ? (
           <button
             type="button"
-            disabled={authLoading}
+            disabled={authLoading || authBusy}
             onClick={() => void handleSignInClick()}
             className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary px-5 py-3 font-label text-sm font-semibold hover:bg-on-primary-container transition-colors disabled:opacity-60 cursor-pointer"
           >
-            <LogIn className="w-4 h-4" aria-hidden="true" />
-            <span>Sign in with Google</span>
+            {authBusy ? (
+              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <LogIn className="w-4 h-4" aria-hidden="true" />
+            )}
+            <span>{authBusy ? 'Signing in...' : 'Sign in with Google'}</span>
           </button>
         ) : (
           <button
             type="button"
+            disabled={authBusy}
             onClick={() => void onSignOut()}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-surface-container-low border border-outline-variant/40 text-on-surface px-5 py-3 font-label text-sm font-semibold hover:bg-surface-container transition-colors cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-surface-container-low border border-outline-variant/40 text-on-surface px-5 py-3 font-label text-sm font-semibold hover:bg-surface-container transition-colors disabled:opacity-60 cursor-pointer"
           >
             <LogOut className="w-4 h-4" aria-hidden="true" />
             <span>Sign out</span>

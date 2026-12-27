@@ -100,6 +100,11 @@ export function isNativeContactSaveSupported(): boolean {
   );
 }
 
+export function isAndroidDevice(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  return /android/i.test(navigator.userAgent);
+}
+
 export async function pickNativeContact(): Promise<PickContactResult> {
   if (!isContactPickerSupported() || !navigator.contacts) {
     return {
@@ -262,6 +267,8 @@ export function findDuplicateContact(
 
 function escapeVCardValue(value: string): string {
   return value
+    .replace(/\r\n/g, '\n')
+    .replace(/\r/g, '\n')
     .replace(/\\/g, '\\\\')
     .replace(/\n/g, '\\n')
     .replace(/;/g, '\\;')
@@ -304,7 +311,7 @@ export function buildVCardContent(params: {
     'VERSION:3.0',
     `FN:${escapeVCardValue(cleanName)}`,
     `N:${escapeVCardValue(lastName)};${escapeVCardValue(firstName)};;;`,
-    `TEL;TYPE=CELL,VOICE:${dialable || params.phone.trim()}`,
+    `TEL;TYPE=CELL:${dialable || params.phone.trim()}`,
     `NOTE:${escapeVCardValue(noteLines)}`,
     'END:VCARD',
   ];
@@ -330,8 +337,8 @@ export function downloadVCard(params: {
   document.body.appendChild(anchor);
   anchor.click();
   document.body.removeChild(anchor);
-  // Delay revocation slightly so Android download manager reads the full blob
-  window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+  // Keep blob URL alive long enough for Android Chrome's download manager and open prompt
+  window.setTimeout(() => URL.revokeObjectURL(url), 60000);
   return { filename };
 }
 
@@ -398,7 +405,7 @@ export async function saveContactToPhone(params: {
     return {
       status: 'vcard_downloaded',
       filename,
-      message: `Contact card (${filename}) downloaded. Open it from your notification bar or Downloads to confirm saving ${params.name.trim()} in your phone's Contacts app.`,
+      message: `Contact card (${filename}) prepared. Open it from your notification bar or Downloads to save ${params.name.trim()} in your phone's Contacts app — or tap a button below if it didn't open automatically.`,
     };
   } catch {
     return {

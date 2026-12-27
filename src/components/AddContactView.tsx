@@ -316,19 +316,29 @@ export function AddContactView({
                 <p className="font-label text-sm font-semibold text-on-surface">
                   {savedResult.phoneConfirmed
                     ? 'Confirmed saved to phone contacts'
-                    : 'Finish saving to your phone Contacts app'}
+                    : 'Pending: save to your phone Contacts app'}
                 </p>
                 <p className="font-body text-xs text-on-surface-variant mt-0.5">
                   {savedResult.phoneConfirmed
                     ? `${savedResult.contact.name} is saved in Recall Buddy and confirmed in your phone contacts.`
                     : savedResult.phoneOutcome?.message ??
-                      'Open the downloaded contact card (.vcf) or share it to Contacts to confirm saving.'}
+                      'Open or share the generated contact card (.vcf) to import it into your phone Contacts app.'}
                 </p>
               </div>
             </div>
 
             {needsPhoneConfirmation && (
-              <div className="flex flex-col gap-2 pt-1">
+              <div className="flex flex-col gap-3 pt-1">
+                <ol className="rounded-xl bg-surface-container-low/70 border border-outline-variant/25 px-4 py-3 font-body text-xs text-on-surface-variant list-decimal list-inside space-y-1">
+                  <li>
+                    {canShareCard
+                      ? 'Tap "Open in Phone Contacts" and choose your Contacts app (or open the downloaded .vcf file).'
+                      : 'Open the downloaded .vcf contact card from your notifications or Downloads folder.'}
+                  </li>
+                  <li>Tap Save inside your phone&apos;s Contacts app.</li>
+                  <li>Return here and tap &ldquo;I Saved It to My Phone&rdquo; to confirm.</li>
+                </ol>
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {canShareCard && (
                     <button
@@ -345,7 +355,7 @@ export function AddContactView({
                       className="inline-flex items-center justify-center gap-2 rounded-full bg-secondary-container text-on-secondary-container px-4 py-2.5 min-h-[44px] font-label text-xs font-semibold hover:bg-primary-container hover:text-on-primary-container transition-colors cursor-pointer"
                     >
                       <Share2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      <span>Share to Contacts</span>
+                      <span>Open in Phone Contacts</span>
                     </button>
                   )}
 
@@ -360,7 +370,7 @@ export function AddContactView({
                         notes: savedResult.contact.notes,
                       });
                       setPhoneActionNotice(
-                        `Downloaded ${filename}. Open it to save in your phone's Contacts app.`
+                        `Downloaded ${filename}. Open it from your notification bar or Downloads to save in Contacts.`
                       );
                     }}
                     className={`inline-flex items-center justify-center gap-2 rounded-full border border-outline-variant/40 bg-surface-container-low text-on-surface px-4 py-2.5 min-h-[44px] font-label text-xs font-semibold hover:bg-secondary-container transition-colors cursor-pointer ${
@@ -368,7 +378,7 @@ export function AddContactView({
                     }`}
                   >
                     <Download className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
-                    <span>Download .vcf again</span>
+                    <span>Download .vcf</span>
                   </button>
                 </div>
 
@@ -382,7 +392,7 @@ export function AddContactView({
                   className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-primary text-on-primary px-5 py-3 min-h-[44px] font-label text-sm font-semibold hover:bg-on-primary-container transition-colors cursor-pointer"
                 >
                   <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>I saved it to my phone</span>
+                  <span>I Saved It to My Phone</span>
                 </button>
               </div>
             )}

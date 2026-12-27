@@ -7,6 +7,7 @@ import {
   MessageSquare,
   NotebookPen,
   Phone,
+  Smartphone,
   Trash2,
 } from 'lucide-react';
 import {
@@ -22,6 +23,7 @@ import {
   buildSmsHref,
   buildTelHref,
   buildWhatsAppHref,
+  shareContactVCard,
 } from '../lib/phoneContacts';
 import { Avatar } from './Avatar';
 
@@ -53,6 +55,7 @@ export function ContactDetailsView({
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [phoneNotice, setPhoneNotice] = useState<string | null>(null);
 
   const [name, setName] = useState(contact.name);
   const [phone, setPhone] = useState(contact.phone);
@@ -191,7 +194,31 @@ export function ContactDetailsView({
               <MessageCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>WhatsApp</span>
             </a>
+            <button
+              type="button"
+              onClick={() => {
+                void shareContactVCard({
+                  name: contact.name,
+                  phone: contact.phone,
+                  dateMet: contact.dateMet,
+                  whereMet: contact.whereMet,
+                  notes: contact.notes,
+                }).then((out) => setPhoneNotice(out.message));
+              }}
+              className="inline-flex items-center gap-1.5 rounded-full bg-surface-container-low border border-outline-variant/30 px-4 py-2 min-h-[40px] font-label text-xs font-semibold text-primary hover:bg-secondary-container transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <Smartphone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span>Save to Phone</span>
+            </button>
           </div>
+        )}
+        {!isEditing && phoneNotice && (
+          <p
+            role="status"
+            className="max-w-sm rounded-xl bg-surface-container-low text-on-secondary-container border border-outline-variant/25 px-3.5 py-2 font-body text-xs text-left"
+          >
+            {phoneNotice}
+          </p>
         )}
       </section>
 
