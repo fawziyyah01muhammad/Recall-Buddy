@@ -1,0 +1,72 @@
+{
+  "entities": {
+    "Contact": {
+      "title": "Contact",
+      "description": "A saved personal contact remembering where and when you met them.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "The authenticated UID of the user who owns this contact.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Full display name of the contact.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "description": "Phone number of the contact.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "avatarKey": {
+          "type": "string",
+          "description": "Portrait key mapped to a local bundled avatar or initials.",
+          "enum": ["maya", "priya", "elena", "marcus", "david", "hannah", "initials"],
+          "maxLength": 20
+        },
+        "dateMet": {
+          "type": "string",
+          "description": "ISO date string (YYYY-MM-DD) when the user met the contact.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "whereMet": {
+          "type": "string",
+          "description": "Short description of the place or event where you met.",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional personal memory note about the contact.",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the contact record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the contact record was last modified."
+        }
+      },
+      "required": ["ownerId", "name", "phone", "avatarKey", "dateMet", "whereMet", "notes", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/contacts/{contactId}": {
+      "schema": { "$ref": "#/entities/Contact" },
+      "description": "Owner-isolated personal contacts saved by the user (contains PII: name and phone)."
+    }
+  }
+}

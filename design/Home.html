@@ -1,0 +1,306 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recall Buddy — Home</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="147632ac42bf03cd===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#655789',
+        'on-primary': '#FDF7FF',
+        'primary-container': '#D4C3FD',
+        'on-primary-container': '#493C6C',
+        'secondary': '#625C71',
+        'on-secondary': '#FDF7FF',
+        'secondary-container': '#E8DEF8',
+        'on-secondary-container': '#554F63',
+        'tertiary': '#7B5270',
+        'on-tertiary': '#FFF7F9',
+        'tertiary-container': '#F4BFE3',
+        'on-tertiary-container': '#5F3956',
+        'error': '#A8364B',
+        'on-error': '#FFF7F7',
+        'error-container': '#F97386',
+        'on-error-container': '#6E0523',
+        'background': '#FDF7FE',
+        'on-background': '#34313A',
+        'surface': '#FDF7FE',
+        'surface-dim': '#DED8E4',
+        'surface-bright': '#FDF7FE',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F8F1FA',
+        'surface-container': '#F2ECF5',
+        'surface-container-high': '#ECE6F0',
+        'surface-container-highest': '#E7E0EC',
+        'on-surface': '#34313A',
+        'surface-variant': '#E7E0EC',
+        'on-surface-variant': '#615D68',
+        'outline': '#7D7983',
+        'outline-variant': '#B5B0BB',
+        'inverse-surface': '#0F0D12',
+        'inverse-on-surface': '#A09BA1',
+        'inverse-primary': '#D4C3FD',
+        'shadow': '#000000',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Sans"', 'sans-serif'],
+        'headline': ['"Instrument Sans"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Alata"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.35px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['17px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen max-w-[390px] mx-auto bg-surface flex flex-col relative pb-24">
+    <!-- Top Header -->
+    <header class="px-page-margin pt-6 pb-4 flex items-center justify-between gap-gutter-md">
+      <div class="min-w-0 flex-1">
+        <p data-design-text-token="label-sm" class="font-label text-label-sm text-primary">Recall Buddy</p>
+        <h1 data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile text-on-surface">Recently Met</h1>
+      </div>
+      <!-- COMPONENT: button-with-icon -->
+      <a href="../add-contact/AddContact.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-xs rounded-full bg-primary text-on-primary px-4 py-2.5 font-label text-label-lg shadow-sm transition-colors duration-state-change ease-state-change hover:bg-on-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98] shrink-0">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person_add</span>
+        <span data-design-text-token="label-lg">Add Contact</span>
+      </a>
+    </header>
+
+    <!-- Main Content -->
+    <main class="px-page-margin flex-1 flex flex-col gap-gutter-xl">
+      <!-- Search Bar -->
+      <!-- COMPONENT: searchbar-standard -->
+      <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" class="w-full relative flex items-center" onsubmit="return false;">
+        <span class="material-symbols-outlined text-[20px] text-primary absolute left-4 pointer-events-none" aria-hidden="true">search</span>
+        <input id="home-search-input" type="search" aria-label="Search contacts" placeholder="Search contacts..." class="w-full rounded-full bg-surface-container-lowest border border-outline-variant/40 pl-11 pr-4 py-3 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/80 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+      </form>
+
+      <!-- Section Heading -->
+      <div class="flex items-center justify-between">
+        <h2 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Saved contacts</h2>
+        <a href="../search/SearchScreen.html" class="font-label text-label-sm text-primary hover:underline">
+          <span data-design-text-token="label-sm">View all (5)</span>
+        </a>
+      </div>
+
+      <!-- Contact Cards List -->
+      <section aria-label="Recently saved contacts" id="home-contacts-list" class="flex flex-col gap-gutter-md">
+        <!-- Contact 1: Maya Lin -->
+        <!-- COMPONENT: card-interactive -->
+        <a href="../contact-details/ContactDetails.html" data-contact-name="maya lin" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="contact-card w-full rounded-lg bg-surface-container-lowest border border-outline-variant/30 p-gutter-lg flex flex-col gap-gutter-md transition-colors duration-state-change ease-state-change hover:bg-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+          <header class="flex items-center gap-gutter-md">
+            <div data-component-id="avatar-image" data-component-type="avatar" data-component-variant="image" class="w-12 h-12 rounded-full overflow-hidden bg-secondary-container ring-2 ring-surface-container-lowest shrink-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDuQCkpKxsL_AK0i9RyYkDBh8dk-nYY41Y_13noaEqgB874BTCNvlUMdN_JK6qgF6Hd5bdx_7nlpVs3cSGnj-Y6p48qKvD5EjsJRcYM_LtRVhjZmxq6aYWPZE10-KbDyrjFC9gmSoOaDnVv0hY_s2TNGKxKofBV03bsgrxDvYYCWzWJgkVTo5mn6jn1nf6xb2GW7gSdwp0ACb58nkcM_c0n-95SLp7CtUNcsI31wNJjAx59EQV3" alt="Maya Lin" class="w-full h-full object-cover" data-stitch-original-src="a2d18609f63a1037===../../images/avatar_maya.jpg">
+            </div>
+            <div class="min-w-0 flex-1">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Maya Lin</h3>
+              <p data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant tabular-nums">(415) 555-0142</p>
+            </div>
+            <span class="material-symbols-outlined text-on-surface-variant text-[20px]" aria-hidden="true">chevron_right</span>
+          </header>
+          <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs border-t border-surface-container">
+            <span class="inline-flex items-center gap-gutter-xs rounded-full bg-surface-container-low px-3 py-1 font-label text-label-sm text-on-secondary-container tabular-nums">
+              <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">calendar_today</span>
+              <span data-design-text-token="label-sm">Oct 14, 2026</span>
+            </span>
+            <span class="inline-flex items-center gap-gutter-xs rounded-full bg-surface-container-low px-3 py-1 font-label text-label-sm text-on-secondary-container">
+              <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">location_on</span>
+              <span data-design-text-token="label-sm">Sightglass Coffee, SF</span>
+            </span>
+          </div>
+        </a>
+
+        <!-- Contact 2: Priya Nair -->
+        <a href="../contact-details/ContactDetails.html" data-contact-name="priya nair" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="contact-card w-full rounded-lg bg-surface-container-lowest border border-outline-variant/30 p-gutter-lg flex flex-col gap-gutter-md transition-colors duration-state-change ease-state-change hover:bg-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+          <header class="flex items-center gap-gutter-md">
+            <div data-component-id="avatar-image" data-component-type="avatar" data-component-variant="image" class="w-12 h-12 rounded-full overflow-hidden bg-secondary-container ring-2 ring-surface-container-lowest shrink-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBgwVj2_bHS_sQVbBwISrdjTDUvNFLmCON5v6YCusnRcURYsCC2Zc2D_82ltr2SFMbNOJnu43M6Xd260QwzWG-C8GcWOiZlE9U5XC53yYRBTsU5mB_JcNz6ubuipfbzaoYx5daMqeaI25Dr-rIe52sp5Uxjyf3YhQ1fnt2Y1Kt0aq1kwEei-_-xbP_pmklKD61T15yi25_qsC4mOuC3hwEThH8-KY2rXv3RCTjNs3hhpy1PdgJrcg" alt="Priya Nair" class="w-full h-full object-cover" data-stitch-original-src="ce37f4b95d8a8a34===../../images/avatar_priya.jpg">
+            </div>
+            <div class="min-w-0 flex-1">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Priya Nair</h3>
+              <p data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant tabular-nums">(415) 555-0183</p>
+            </div>
+            <span class="material-symbols-outlined text-on-surface-variant text-[20px]" aria-hidden="true">chevron_right</span>
+          </header>
+          <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs border-t border-surface-container">
+            <span class="inline-flex items-center gap-gutter-xs rounded-full bg-surface-container-low px-3 py-1 font-label text-label-sm text-on-secondary-container tabular-nums">
+              <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">calendar_today</span>
+              <span data-design-text-token="label-sm">Dec 18, 2026</span>
+            </span>
+            <span class="inline-flex items-center gap-gutter-xs rounded-full bg-surface-container-low px-3 py-1 font-label text-label-sm text-on-secondary-container">
+              <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">location_on</span>
+              <span data-design-text-token="label-sm">Ferry Building Market</span>
+            </span>
+          </div>
+        </a>
+
+        <!-- Contact 3: Elena Rostova -->
+        <a href="../contact-details/ContactDetails.html" data-contact-name="elena rostova" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="contact-card w-full rounded-lg bg-surface-container-lowest border border-outline-variant/30 p-gutter-lg flex flex-col gap-gutter-md transition-colors duration-state-change ease-state-change hover:bg-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+          <header class="flex items-center gap-gutter-md">
+            <div data-component-id="avatar-image" data-component-type="avatar" data-component-variant="image" class="w-12 h-12 rounded-full overflow-hidden bg-secondary-container ring-2 ring-surface-container-lowest shrink-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrARaBiZ3xf8VSC5JhXZPk2yHXqWvSTO9vCMdoy86tz60BxM4Z9qM4Uf7WWJC3DTYmx7Uydhd08D4_KYbmgcnO1ZoXciLWT2xOr6bqG-YZdtlqyqTjHN2lQWGQbwmQ1rqsSh3byWgdI7zRePGmF3R6yDZBNyNUw78X_Gox-SiPL0zHyJ5f2TXoyrVQDu-0g6h_COArMrW3S9hkvYqQPCKYkgcl67LG9Z1aaUdE7cJMdftTRA0Aat2w" alt="Elena Rostova" class="w-full h-full object-cover" data-stitch-original-src="ea6fcc53cb7fc078===../../images/avatar_elena.jpg">
+            </div>
+            <div class="min-w-0 flex-1">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Elena Rostova</h3>
+              <p data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant tabular-nums">(310) 555-0174</p>
+            </div>
+            <span class="material-symbols-outlined text-on-surface-variant text-[20px]" aria-hidden="true">chevron_right</span>
+          </header>
+          <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs border-t border-surface-container">
+            <span class="inline-flex items-center gap-gutter-xs rounded-full bg-surface-container-low px-3 py-1 font-label text-label-sm text-on-secondary-container tabular-nums">
+              <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">calendar_today</span>
+              <span data-design-text-token="label-sm">Dec 01, 2026</span>
+            </span>
+            <span class="inline-flex items-center gap-gutter-xs rounded-full bg-surface-container-low px-3 py-1 font-label text-label-sm text-on-secondary-container">
+              <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">location_on</span>
+              <span data-design-text-token="label-sm">LAX Gate 42</span>
+            </span>
+          </div>
+        </a>
+
+        <!-- Contact 4: Marcus Vance -->
+        <a href="../contact-details/ContactDetails.html" data-contact-name="marcus vance" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="contact-card w-full rounded-lg bg-surface-container-lowest border border-outline-variant/30 p-gutter-lg flex flex-col gap-gutter-md transition-colors duration-state-change ease-state-change hover:bg-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+          <header class="flex items-center gap-gutter-md">
+            <div data-component-id="avatar-image" data-component-type="avatar" data-component-variant="image" class="w-12 h-12 rounded-full overflow-hidden bg-secondary-container ring-2 ring-surface-container-lowest shrink-0">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBlsdjJFLS7XfUHGYu448xf6_qnkhCbEV_9fT1c9LuBQaHXzvB76UN2jx8hXqsL2sjsjrju5jjaRr3Kaqe_EuCMAKWZbKNNwR0xhu1WR6wEqj2bU4TpkSx0Wf_YNKVyMcRejkGFubEvGRU1D04iT3ZYNW4oI1DocTvC7D8WFtgUEpyExbPQ6gdiKJz5U7J-qeVeV2i25Cnz9zktrQQ8dI4bPw-EBjuEogy5gmPJMIX8MYyb42daO44" alt="Marcus Vance" class="w-full h-full object-cover" data-stitch-original-src="5b28974036232df7===../../images/avatar_marcus.jpg">
+            </div>
+            <div class="min-w-0 flex-1">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Marcus Vance</h3>
+              <p data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant tabular-nums">(212) 555-0198</p>
+            </div>
+            <span class="material-symbols-outlined text-on-surface-variant text-[20px]" aria-hidden="true">chevron_right</span>
+          </header>
+          <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs border-t border-surface-container">
+            <span class="inline-flex items-center gap-gutter-xs rounded-full bg-surface-container-low px-3 py-1 font-label text-label-sm text-on-secondary-container tabular-nums">
+              <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">calendar_today</span>
+              <span data-design-text-token="label-sm">Nov 03, 2026</span>
+            </span>
+            <span class="inline-flex items-center gap-gutter-xs rounded-full bg-surface-container-low px-3 py-1 font-label text-label-sm text-on-secondary-container">
+              <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">location_on</span>
+              <span data-design-text-token="label-sm">Brooklyn Book Festival</span>
+            </span>
+          </div>
+        </a>
+      </section>
+
+      <!-- Empty Search State -->
+      <p id="home-empty-state" hidden data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-center py-8">
+        No contacts match that name.
+      </p>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-surface-container-lowest border-t border-outline-variant/30 px-6 py-2.5 z-20">
+      <ul class="grid grid-cols-3 items-center">
+        <li>
+          <a href="../home/HomeScreen.html" aria-current="page" class="flex flex-col items-center gap-1 py-1 text-primary">
+            <span class="inline-flex items-center justify-center px-4 py-1 rounded-full bg-secondary-container text-on-secondary-container">
+              <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+            </span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">Home</span>
+          </a>
+        </li>
+        <li>
+          <a href="../search/SearchScreen.html" class="flex flex-col items-center gap-1 py-1 text-on-surface-variant hover:text-on-surface">
+            <span class="inline-flex items-center justify-center px-4 py-1 rounded-full">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">group</span>
+            </span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Contacts</span>
+          </a>
+        </li>
+        <li>
+          <a href="#settings" class="flex flex-col items-center gap-1 py-1 text-on-surface-variant hover:text-on-surface">
+            <span class="inline-flex items-center justify-center px-4 py-1 rounded-full">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+            </span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Settings</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      var input = document.getElementById('home-search-input');
+      var cards = document.querySelectorAll('.contact-card');
+      var empty = document.getElementById('home-empty-state');
+      if (!input) return;
+      input.addEventListener('input', function () {
+        var q = input.value.trim().toLowerCase();
+        var visible = 0;
+        cards.forEach(function (card) {
+          var name = card.getAttribute('data-contact-name') || '';
+          var match = !q || name.indexOf(q) !== -1;
+          card.hidden = !match;
+          if (match) visible += 1;
+        });
+        empty.hidden = visible > 0;
+      });
+    })();
+  </script>
+
+
+</body></html>

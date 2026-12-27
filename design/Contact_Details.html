@@ -1,0 +1,254 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recall Buddy — Contact Details</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="147632ac42bf03cd===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#655789',
+        'on-primary': '#FDF7FF',
+        'primary-container': '#D4C3FD',
+        'on-primary-container': '#493C6C',
+        'secondary': '#625C71',
+        'on-secondary': '#FDF7FF',
+        'secondary-container': '#E8DEF8',
+        'on-secondary-container': '#554F63',
+        'tertiary': '#7B5270',
+        'on-tertiary': '#FFF7F9',
+        'tertiary-container': '#F4BFE3',
+        'on-tertiary-container': '#5F3956',
+        'error': '#A8364B',
+        'on-error': '#FFF7F7',
+        'error-container': '#F97386',
+        'on-error-container': '#6E0523',
+        'background': '#FDF7FE',
+        'on-background': '#34313A',
+        'surface': '#FDF7FE',
+        'surface-dim': '#DED8E4',
+        'surface-bright': '#FDF7FE',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F8F1FA',
+        'surface-container': '#F2ECF5',
+        'surface-container-high': '#ECE6F0',
+        'surface-container-highest': '#E7E0EC',
+        'on-surface': '#34313A',
+        'surface-variant': '#E7E0EC',
+        'on-surface-variant': '#615D68',
+        'outline': '#7D7983',
+        'outline-variant': '#B5B0BB',
+        'inverse-surface': '#0F0D12',
+        'inverse-on-surface': '#A09BA1',
+        'inverse-primary': '#D4C3FD',
+        'shadow': '#000000',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Sans"', 'sans-serif'],
+        'headline': ['"Instrument Sans"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Alata"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.35px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['17px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen max-w-[390px] mx-auto bg-surface flex flex-col relative pb-24">
+    <!-- Contextual Detail Header -->
+    <header class="px-page-margin pt-6 pb-4 flex items-center justify-between gap-gutter-md">
+      <!-- COMPONENT: button-icon -->
+      <a href="../home/HomeScreen.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back to Home" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-lowest text-on-surface border border-outline-variant/40 transition-colors duration-state-change ease-state-change hover:bg-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary shrink-0">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+      </a>
+      <h1 data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Contact Details</h1>
+      <!-- COMPONENT: button-secondary -->
+      <button id="edit-toggle-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-xs rounded-full bg-secondary-container text-on-secondary-container px-4 py-2 font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-primary-container hover:text-on-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary shrink-0">
+        <span data-design-text-token="label-lg" id="edit-btn-label">Edit</span>
+      </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="px-page-margin flex-1 flex flex-col gap-gutter-xl">
+      <!-- Identity Hero -->
+      <section aria-label="Contact identity" class="pt-4 pb-2 flex flex-col items-center text-center gap-gutter-md">
+        <div data-component-id="avatar-image" data-component-type="avatar" data-component-variant="image" class="w-24 h-24 rounded-full overflow-hidden bg-secondary-container ring-4 ring-surface-container-lowest shadow-sm">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDuQCkpKxsL_AK0i9RyYkDBh8dk-nYY41Y_13noaEqgB874BTCNvlUMdN_JK6qgF6Hd5bdx_7nlpVs3cSGnj-Y6p48qKvD5EjsJRcYM_LtRVhjZmxq6aYWPZE10-KbDyrjFC9gmSoOaDnVv0hY_s2TNGKxKofBV03bsgrxDvYYCWzWJgkVTo5mn6jn1nf6xb2GW7gSdwp0ACb58nkcM_c0n-95SLp7CtUNcsI31wNJjAx59EQV3" alt="Maya Lin" class="w-full h-full object-cover" data-stitch-original-src="a2d18609f63a1037===../../images/avatar_maya.jpg">
+        </div>
+        <div class="flex flex-col items-center gap-gutter-xs">
+          <h2 data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile text-on-surface">Maya Lin</h2>
+          <p data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant tabular-nums">(415) 555-0142</p>
+        </div>
+      </section>
+
+      <!-- Read-Only Meeting Details -->
+      <section id="details-view" aria-label="Meeting details" class="flex flex-col gap-gutter-md">
+        <!-- Date Met Section -->
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-full rounded-lg bg-surface-container-lowest border border-outline-variant/30 p-gutter-xl flex items-center gap-gutter-lg">
+          <div class="w-12 h-12 rounded-full bg-secondary-container text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">calendar_today</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Date Met</h3>
+            <p id="display-date-met" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">October 14, 2026</p>
+          </div>
+        </article>
+
+        <!-- Where We Met Section -->
+        <!-- COMPONENT: card-elevated -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-full rounded-lg bg-surface-container-lowest border border-outline-variant/30 p-gutter-xl flex items-center gap-gutter-lg">
+          <div class="w-12 h-12 rounded-full bg-secondary-container text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">location_on</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Where We Met</h3>
+            <p id="display-where-met" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Sightglass Coffee, SF</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Inline Edit Mode (Hidden by default) -->
+      <form id="details-edit-form" hidden class="flex flex-col gap-gutter-lg" onsubmit="return false;">
+        <label class="w-full flex flex-col gap-gutter-sm">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Date Met</span>
+          <input id="edit-date-input" type="date" value="2026-10-14" class="w-full rounded-md bg-surface-container-lowest border border-outline-variant/60 px-4 py-3 font-mono text-mono-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none tabular-nums">
+        </label>
+        <label class="w-full flex flex-col gap-gutter-sm">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Where We Met</span>
+          <input id="edit-where-input" type="text" value="Sightglass Coffee, SF" class="w-full rounded-md bg-surface-container-lowest border border-outline-variant/60 px-4 py-3 font-body text-body-lg text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+        </label>
+        <button id="save-edit-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center rounded-full bg-primary text-on-primary px-6 py-3.5 font-label text-label-lg transition-colors duration-state-change hover:bg-on-primary-container">
+          <span data-design-text-token="label-lg">Save changes</span>
+        </button>
+      </form>
+    </main>
+
+    <!-- Bottom Navigation Bar (Verbatim Shell) -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] bg-surface-container-lowest border-t border-outline-variant/30 px-6 py-2.5 z-20">
+      <ul class="grid grid-cols-3 items-center">
+        <li>
+          <a href="../home/HomeScreen.html" class="flex flex-col items-center gap-1 py-1 text-on-surface-variant hover:text-on-surface">
+            <span class="inline-flex items-center justify-center px-4 py-1 rounded-full">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+            </span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+          </a>
+        </li>
+        <li>
+          <a href="../search/SearchScreen.html" aria-current="page" class="flex flex-col items-center gap-1 py-1 text-primary">
+            <span class="inline-flex items-center justify-center px-4 py-1 rounded-full bg-secondary-container text-on-secondary-container">
+              <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">group</span>
+            </span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">Contacts</span>
+          </a>
+        </li>
+        <li>
+          <a href="#settings" class="flex flex-col items-center gap-1 py-1 text-on-surface-variant hover:text-on-surface">
+            <span class="inline-flex items-center justify-center px-4 py-1 rounded-full">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+            </span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Settings</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      var toggleBtn = document.getElementById('edit-toggle-btn');
+      var btnLabel = document.getElementById('edit-btn-label');
+      var detailsView = document.getElementById('details-view');
+      var editForm = document.getElementById('details-edit-form');
+      var saveEditBtn = document.getElementById('save-edit-btn');
+      var displayDate = document.getElementById('display-date-met');
+      var displayWhere = document.getElementById('display-where-met');
+      var dateInput = document.getElementById('edit-date-input');
+      var whereInput = document.getElementById('edit-where-input');
+
+      toggleBtn.addEventListener('click', function () {
+        var isEditing = !editForm.hidden;
+        editForm.hidden = isEditing;
+        detailsView.hidden = !isEditing;
+        btnLabel.textContent = isEditing ? 'Edit' : 'Cancel';
+      });
+
+      saveEditBtn.addEventListener('click', function () {
+        if (dateInput.value) {
+          var parts = dateInput.value.split('-');
+          var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+          displayDate.textContent = d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+        }
+        if (whereInput.value.trim()) {
+          displayWhere.textContent = whereInput.value.trim();
+        }
+        editForm.hidden = true;
+        detailsView.hidden = false;
+        btnLabel.textContent = 'Edit';
+      });
+    })();
+  </script>
+
+
+</body></html>

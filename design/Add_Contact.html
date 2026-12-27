@@ -1,0 +1,252 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recall Buddy — Add Contact</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="147632ac42bf03cd===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#655789',
+        'on-primary': '#FDF7FF',
+        'primary-container': '#D4C3FD',
+        'on-primary-container': '#493C6C',
+        'secondary': '#625C71',
+        'on-secondary': '#FDF7FF',
+        'secondary-container': '#E8DEF8',
+        'on-secondary-container': '#554F63',
+        'tertiary': '#7B5270',
+        'on-tertiary': '#FFF7F9',
+        'tertiary-container': '#F4BFE3',
+        'on-tertiary-container': '#5F3956',
+        'error': '#A8364B',
+        'on-error': '#FFF7F7',
+        'error-container': '#F97386',
+        'on-error-container': '#6E0523',
+        'background': '#FDF7FE',
+        'on-background': '#34313A',
+        'surface': '#FDF7FE',
+        'surface-dim': '#DED8E4',
+        'surface-bright': '#FDF7FE',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F8F1FA',
+        'surface-container': '#F2ECF5',
+        'surface-container-high': '#ECE6F0',
+        'surface-container-highest': '#E7E0EC',
+        'on-surface': '#34313A',
+        'surface-variant': '#E7E0EC',
+        'on-surface-variant': '#615D68',
+        'outline': '#7D7983',
+        'outline-variant': '#B5B0BB',
+        'inverse-surface': '#0F0D12',
+        'inverse-on-surface': '#A09BA1',
+        'inverse-primary': '#D4C3FD',
+        'shadow': '#000000',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Sans"', 'sans-serif'],
+        'headline': ['"Instrument Sans"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Alata"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.35px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['17px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen max-w-[390px] mx-auto bg-surface flex flex-col relative pb-8">
+    <!-- Task Flow Header -->
+    <header class="px-page-margin pt-6 pb-4 flex items-center gap-gutter-md">
+      <!-- COMPONENT: button-icon -->
+      <a href="../home/HomeScreen.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back to Home" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-lowest text-on-surface border border-outline-variant/40 transition-colors duration-state-change ease-state-change hover:bg-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary shrink-0">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+      </a>
+      <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Add Contact</h1>
+    </header>
+
+    <!-- Main Form -->
+    <main class="px-page-margin flex-1 flex flex-col gap-gutter-xl">
+      <!-- Phone Contact Picker -->
+      <section aria-label="Choose from phone contacts" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">From phone contacts</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Tap to select</span>
+        </div>
+        <div class="grid grid-cols-3 gap-gutter-sm">
+          <button type="button" class="picker-option rounded-md bg-secondary-container border border-primary/40 p-gutter-sm flex flex-col items-center gap-gutter-xs text-center transition-colors duration-state-change" data-name="Hannah Abbott" data-phone="(415) 555-0165" data-avatar="../../images/avatar_hannah.jpg" aria-pressed="true">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAkrPTE6pywuLjgxszQRp4a2azozogDv2oUZ_ixQtyzSqPRmE2sq3CrrBlhSmweuXCD-sS_SaM9OfzVNKjvMW7tdjQNgFHsU567uFOL3gVflOx8sGrSov-2hurhwoKdTaXVow4YYqWz3E7vldUpsSrFoTe6-FIYid6sEY8X73OikP2nTSTOdCfWQqOISqs6TPLVlxblEmBnrepx93fls9L3oXcTSEDv1WEEhlkYEK5Iun_5vyaZojiP" alt="Hannah Abbott" class="w-10 h-10 rounded-full object-cover" data-stitch-original-src="3c46a0ef69f330b5===../../images/avatar_hannah.jpg">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-secondary-container">Hannah A.</span>
+          </button>
+          <button type="button" class="picker-option rounded-md bg-surface-container-lowest border border-outline-variant/40 p-gutter-sm flex flex-col items-center gap-gutter-xs text-center transition-colors duration-state-change hover:bg-surface-container-low" data-name="Liam O&#39;Connor" data-phone="(650) 555-0131" data-avatar="../../images/avatar_david.jpg" aria-pressed="false">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAyy-SCLR8SggposKDaMUnEGDEljtUmblqzSJ8r5GYRzKK5eBS0cktBnsiCmw-OXvAGZBOfJvuiENQV0DbaedvaUMIpYBRXwh73hd4qiI1dJ8I0YsyKyHJwxuhijCr2X7MlxySp3zIRBLoWSqLGNXuS83cuDK56yEb4jJxZQlCAj8ecmV25t6H3LGfYSr0XRPecfGFA7NG-bzsGCKsqbejrF9d3ao7pbd_aGri-gx-Tnuiib4ku" alt="Liam O&#39;Connor" class="w-10 h-10 rounded-full object-cover" data-stitch-original-src="3b49e66b01a692cc===../../images/avatar_david.jpg">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Liam O.</span>
+          </button>
+          <button type="button" class="picker-option rounded-md bg-surface-container-lowest border border-outline-variant/40 p-gutter-sm flex flex-col items-center gap-gutter-xs text-center transition-colors duration-state-change hover:bg-surface-container-low" data-name="Sofia Alvarez" data-phone="(408) 555-0154" data-avatar="../../images/avatar_elena.jpg" aria-pressed="false">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrARaBiZ3xf8VSC5JhXZPk2yHXqWvSTO9vCMdoy86tz60BxM4Z9qM4Uf7WWJC3DTYmx7Uydhd08D4_KYbmgcnO1ZoXciLWT2xOr6bqG-YZdtlqyqTjHN2lQWGQbwmQ1rqsSh3byWgdI7zRePGmF3R6yDZBNyNUw78X_Gox-SiPL0zHyJ5f2TXoyrVQDu-0g6h_COArMrW3S9hkvYqQPCKYkgcl67LG9Z1aaUdE7cJMdftTRA0Aat2w" alt="Sofia Alvarez" class="w-10 h-10 rounded-full object-cover" data-stitch-original-src="ea6fcc53cb7fc078===../../images/avatar_elena.jpg">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">Sofia A.</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Selected Contact Preview Card -->
+      <!-- COMPONENT: card-elevated -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-full rounded-lg bg-surface-container-lowest border border-outline-variant/30 p-gutter-lg flex items-center gap-gutter-lg">
+        <div data-component-id="avatar-image" data-component-type="avatar" data-component-variant="image" class="w-16 h-16 rounded-full overflow-hidden bg-secondary-container ring-2 ring-secondary-container shrink-0">
+          <img id="selected-avatar" src="https://lh3.googleusercontent.com/aida/ALJJyrAkrPTE6pywuLjgxszQRp4a2azozogDv2oUZ_ixQtyzSqPRmE2sq3CrrBlhSmweuXCD-sS_SaM9OfzVNKjvMW7tdjQNgFHsU567uFOL3gVflOx8sGrSov-2hurhwoKdTaXVow4YYqWz3E7vldUpsSrFoTe6-FIYid6sEY8X73OikP2nTSTOdCfWQqOISqs6TPLVlxblEmBnrepx93fls9L3oXcTSEDv1WEEhlkYEK5Iun_5vyaZojiP" alt="Hannah Abbott" class="w-full h-full object-cover" data-stitch-original-src="3c46a0ef69f330b5===../../images/avatar_hannah.jpg">
+        </div>
+        <div class="min-w-0 flex-1 flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">Selected contact</span>
+          <h2 id="selected-name" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Hannah Abbott</h2>
+          <p id="selected-phone" data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant tabular-nums">(415) 555-0165</p>
+        </div>
+      </article>
+
+      <!-- Meeting Details Form -->
+      <form id="add-contact-form" class="flex flex-col gap-gutter-xl" onsubmit="return false;">
+        <!-- Date Picker: When did you meet? -->
+        <!-- COMPONENT: input-field-icon -->
+        <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="w-full flex flex-col gap-gutter-sm">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">When did you meet?</span>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined text-[20px] text-primary absolute left-4 pointer-events-none" aria-hidden="true">calendar_today</span>
+            <input id="date-met-input" type="date" value="2026-12-26" class="w-full rounded-md bg-surface-container-lowest border border-outline-variant/60 pl-11 pr-4 py-3.5 font-mono text-mono-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none tabular-nums">
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <button type="button" data-quick-date="2026-12-26" class="quick-date rounded-full bg-secondary-container text-on-secondary-container px-3 py-1 font-label text-label-sm">
+              <span data-design-text-token="label-sm">Today</span>
+            </button>
+            <button type="button" data-quick-date="2026-12-25" class="quick-date rounded-full bg-surface-container-low text-on-surface-variant px-3 py-1 font-label text-label-sm hover:bg-secondary-container">
+              <span data-design-text-token="label-sm">Yesterday</span>
+            </button>
+          </div>
+        </label>
+
+        <!-- Text Field: Where did you meet? -->
+        <!-- COMPONENT: input-field-text -->
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="w-full flex flex-col gap-gutter-sm">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Where did you meet?</span>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined text-[20px] text-primary absolute left-4 pointer-events-none" aria-hidden="true">location_on</span>
+            <input id="where-met-input" type="text" placeholder="e.g., Blue Bottle Coffee, Mission" class="w-full rounded-md bg-surface-container-lowest border border-outline-variant/60 pl-11 pr-4 py-3.5 font-body text-body-lg text-on-surface placeholder:text-on-surface-variant/70 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+          </div>
+        </label>
+
+        <!-- Save Button -->
+        <div class="pt-4">
+          <!-- COMPONENT: button-primary -->
+          <button id="save-contact-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm rounded-full bg-primary text-on-primary px-6 py-4 font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-on-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98]">
+            <span data-design-text-token="label-lg">Save</span>
+          </button>
+        </div>
+
+        <!-- Saved Confirmation Banner -->
+        <div id="save-toast" hidden role="status" class="rounded-md bg-secondary-container text-on-secondary-container px-4 py-3 flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">check_circle</span>
+          <span data-design-text-token="body-md" class="font-body text-body-md">Saved to Recall Buddy.</span>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var options = document.querySelectorAll('.picker-option');
+      var avatarEl = document.getElementById('selected-avatar');
+      var nameEl = document.getElementById('selected-name');
+      var phoneEl = document.getElementById('selected-phone');
+      var dateInput = document.getElementById('date-met-input');
+      var quickDates = document.querySelectorAll('.quick-date');
+      var saveBtn = document.getElementById('save-contact-btn');
+      var toast = document.getElementById('save-toast');
+
+      options.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          options.forEach(function (o) {
+            o.setAttribute('aria-pressed', 'false');
+            o.classList.remove('bg-secondary-container', 'border-primary/40');
+            o.classList.add('bg-surface-container-lowest', 'border-outline-variant/40');
+          });
+          btn.setAttribute('aria-pressed', 'true');
+          btn.classList.remove('bg-surface-container-lowest', 'border-outline-variant/40');
+          btn.classList.add('bg-secondary-container', 'border-primary/40');
+          avatarEl.src = btn.getAttribute('data-avatar');
+          avatarEl.alt = btn.getAttribute('data-name');
+          nameEl.textContent = btn.getAttribute('data-name');
+          phoneEl.textContent = btn.getAttribute('data-phone');
+        });
+      });
+
+      quickDates.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          dateInput.value = chip.getAttribute('data-quick-date');
+        });
+      });
+
+      saveBtn.addEventListener('click', function () {
+        toast.hidden = false;
+      });
+    })();
+  </script>
+
+
+</body></html>

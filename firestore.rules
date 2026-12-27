@@ -1,0 +1,144 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidAvatarKey(key) {
+      return key is string
+        && key.size() >= 1
+        && key.size() <= 20
+        && key in ['maya', 'priya', 'elena', 'marcus', 'david', 'hannah', 'initials'];
+    }
+
+    function isValidContact(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'name',
+          'phone',
+          'avatarKey',
+          'dateMet',
+          'whereMet',
+          'notes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'name',
+          'phone',
+          'avatarKey',
+          'dateMet',
+          'whereMet',
+          'notes',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.ownerId == userId
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 100
+        && data.phone is string
+        && data.phone.size() >= 1
+        && data.phone.size() <= 40
+        && isValidAvatarKey(data.avatarKey)
+        && data.dateMet is string
+        && data.dateMet.size() == 10
+        && data.dateMet.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.whereMet is string
+        && data.whereMet.size() >= 1
+        && data.whereMet.size() <= 140
+        && data.notes is string
+        && data.notes.size() <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isContactDetailsUpdate() {
+      return incoming().diff(existing()).affectedKeys().hasOnly([
+        'name',
+        'phone',
+        'avatarKey',
+        'dateMet',
+        'whereMet',
+        'notes',
+        'updatedAt'
+      ]);
+    }
+
+    match /users/{userId}/contacts/{contactId} {
+      // Strictly owner-only read/list (PII protection for name & phone)
+      allow get: if isValidId(userId)
+        && isValidId(contactId)
+        && isOwner(userId)
+        && existing().ownerId == request.auth.uid;
+
+      allow list: if isValidId(userId)
+        && isOwner(userId)
+        && resource.data.ownerId == request.auth.uid;
+
+      // Create requires verified signed-in owner, strict schema, and server timestamps
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidId(contactId)
+        && isOwner(userId)
+        && isValidContact(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      // Update requires verified signed-in owner, validation blueprint, immutable ownerId/createdAt,
+      // allowlisted editable fields, and server updatedAt timestamp
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidId(contactId)
+        && isOwner(userId)
+        && existing().ownerId == request.auth.uid
+        && isValidContact(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && isContactDetailsUpdate();
+
+      // Delete requires verified signed-in owner
+      allow delete: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidId(contactId)
+        && isOwner(userId)
+        && existing().ownerId == request.auth.uid;
+    }
+  }
+}

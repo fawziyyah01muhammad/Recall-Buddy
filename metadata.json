@@ -1,0 +1,6 @@
+{
+  "name": "Recall Buddy",
+  "description": "Remember where and when you met every new contact, with quick search and personal memory notes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
