@@ -160,14 +160,11 @@ function RecallBuddyApp() {
   }, []);
 
   const handleCreateContact = useCallback(
-    async (input: ContactInput) => {
+    async (input: ContactInput): Promise<string> => {
       if (user) {
         const newId = await createContactRemote(user.uid, input);
         setSelectedContactId(newId);
-        setTimeout(() => {
-          setScreen('details');
-        }, 450);
-        return;
+        return newId;
       }
 
       const now = Date.now();
@@ -185,9 +182,7 @@ function RecallBuddyApp() {
       };
       setLocalContacts((prev) => [newContact, ...prev]);
       setSelectedContactId(newContact.id);
-      setTimeout(() => {
-        setScreen('details');
-      }, 450);
+      return newContact.id;
     },
     [user]
   );
@@ -336,9 +331,6 @@ function RecallBuddyApp() {
             onUpdateExisting={async (contactId, input) => {
               await handleUpdateContact(contactId, input);
               setSelectedContactId(contactId);
-              setTimeout(() => {
-                setScreen('details');
-              }, 450);
             }}
             onOpenExisting={(contactId) => {
               setSelectedContactId(contactId);
