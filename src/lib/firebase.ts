@@ -1,8 +1,6 @@
 import { getApp, getApps, initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider } from 'firebase/auth';
 import {
-  doc,
-  getDocFromServer,
   getFirestore,
   initializeFirestore,
 } from 'firebase/firestore';
@@ -16,6 +14,9 @@ function createFirestoreDb() {
       app,
       {
         experimentalForceLongPolling: true,
+        experimentalLongPollingOptions: {
+          timeoutSeconds: 20,
+        },
       },
       firebaseConfig.firestoreDatabaseId
     );
@@ -79,20 +80,3 @@ export function handleFirestoreError(
   console.error('Firestore Error: ', JSON.stringify(errInfo));
   throw new Error(JSON.stringify(errInfo));
 }
-
-export async function testConnection(): Promise<void> {
-  if (typeof navigator !== 'undefined' && !navigator.onLine) {
-    return;
-  }
-  try {
-    await getDocFromServer(doc(db, 'test', 'connection'));
-  } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.warn(
-        'Firestore is temporarily unreachable. The app will reconnect automatically when the network is available.'
-      );
-    }
-  }
-}
-
-void testConnection();

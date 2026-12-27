@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CheckCircle2, Download, Smartphone } from 'lucide-react';
+import { CheckCircle2, Download } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 
 interface PWAInstallButtonProps {
@@ -29,13 +29,17 @@ export function PWAInstallButton({ variant = 'card' }: PWAInstallButtonProps) {
   return (
     <section className="rounded-2xl bg-surface-container-lowest border border-outline-variant/30 p-5 flex flex-col gap-3">
       <div className="flex items-center gap-3">
-        <div className="w-12 h-12 rounded-full bg-secondary-container text-primary flex items-center justify-center shrink-0">
-          {isInstalled ? (
+        {isInstalled ? (
+          <div className="w-12 h-12 rounded-2xl bg-secondary-container text-primary flex items-center justify-center shrink-0">
             <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
-          ) : (
-            <Smartphone className="w-5 h-5" aria-hidden="true" />
-          )}
-        </div>
+          </div>
+        ) : (
+          <img
+            src="/pwa-192x192.png"
+            alt="Recall Buddy"
+            className="w-12 h-12 rounded-2xl shrink-0"
+          />
+        )}
         <div className="min-w-0 flex-1">
           <h2 className="font-headline text-[17px] font-semibold text-on-surface">
             Install App

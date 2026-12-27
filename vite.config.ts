@@ -98,7 +98,9 @@ export default defineConfig(() => {
           ],
         },
         devOptions: {
-          enabled: true,
+          // Dev SW registration uses import.meta.hot.send, which fails when HMR is disabled.
+          // Production builds still include the full manifest and service worker.
+          enabled: process.env.DISABLE_HMR !== 'true',
           type: 'module',
         },
       }),

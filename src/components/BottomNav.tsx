@@ -74,11 +74,18 @@ export function DesktopSidebar({
 
   return (
     <aside className="hidden lg:flex flex-col w-64 shrink-0 border-r border-outline-variant/25 bg-surface-container-low/70 p-5 gap-6 sticky top-0 h-screen">
-      <div className="px-2 pt-1">
-        <p className="font-label text-xs font-medium text-primary">Personal memory log</p>
-        <p className="font-headline text-2xl font-bold tracking-tight text-on-surface">
-          Recall Buddy
-        </p>
+      <div className="px-2 pt-1 flex items-center gap-3">
+        <img
+          src="/pwa-192x192.png"
+          alt="Recall Buddy"
+          className="w-10 h-10 rounded-xl shrink-0"
+        />
+        <div className="min-w-0">
+          <p className="font-label text-xs font-medium text-primary truncate">Personal memory log</p>
+          <p className="font-headline text-xl font-bold tracking-tight text-on-surface truncate">
+            Recall Buddy
+          </p>
+        </div>
       </div>
 
       <button
@@ -137,7 +144,7 @@ export function DesktopSidebar({
           )}
           <div className="min-w-0 flex-1">
             <p className="font-label text-sm font-semibold text-on-surface truncate">
-              {user ? user.displayName || 'Signed in' : 'Preview mode'}
+              {user ? user.displayName || 'Signed in' : 'Not signed in'}
             </p>
             <p className="font-body text-xs text-on-surface-variant truncate">
               {user ? user.email : 'Sign in to sync'}

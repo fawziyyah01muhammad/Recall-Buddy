@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { User } from 'firebase/auth';
-import { Download, LogIn, LogOut, RotateCcw, Sparkles } from 'lucide-react';
+import { Download, LogIn, LogOut } from 'lucide-react';
 import { ContactRecord } from '../data/contacts';
 import { PWAInstallButton } from './PWAInstallButton';
 
@@ -10,9 +10,6 @@ interface SettingsViewProps {
   contacts: ContactRecord[];
   onSignIn: () => Promise<void>;
   onSignOut: () => Promise<void>;
-  onLoadSamples: () => Promise<void>;
-  onResetLocalPreview: () => void;
-  seeding: boolean;
 }
 
 export function SettingsView({
@@ -21,9 +18,6 @@ export function SettingsView({
   contacts,
   onSignIn,
   onSignOut,
-  onLoadSamples,
-  onResetLocalPreview,
-  seeding,
 }: SettingsViewProps) {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -59,19 +53,6 @@ export function SettingsView({
     setFeedback(`Exported ${contacts.length} contacts as CSV.`);
   };
 
-  const handleSamples = async () => {
-    setFeedback(null);
-    setAuthError(null);
-    try {
-      await onLoadSamples();
-      setFeedback('Starter contacts added.');
-    } catch (err) {
-      setAuthError(
-        err instanceof Error ? err.message : 'Could not load starter contacts.'
-      );
-    }
-  };
-
   return (
     <div className="max-w-xl mx-auto w-full flex flex-col gap-5">
       <header className="pt-2">
@@ -90,10 +71,16 @@ export function SettingsView({
               referrerPolicy="no-referrer"
               className="w-12 h-12 rounded-full object-cover bg-secondary-container shrink-0"
             />
-          ) : (
+          ) : user ? (
             <div className="w-12 h-12 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center font-headline font-semibold text-lg shrink-0">
-              {user ? (user.displayName?.[0] ?? user.email?.[0] ?? 'U').toUpperCase() : 'R'}
+              {(user.displayName?.[0] ?? user.email?.[0] ?? 'U').toUpperCase()}
             </div>
+          ) : (
+            <img
+              src="/pwa-192x192.png"
+              alt="Recall Buddy"
+              className="w-12 h-12 rounded-2xl shrink-0"
+            />
           )}
           <div className="min-w-0 flex-1">
             <h2 className="font-headline text-lg font-semibold text-on-surface truncate">
@@ -143,8 +130,8 @@ export function SettingsView({
           Your contacts
         </h2>
         <p className="font-body text-sm text-on-surface-variant tabular-nums">
-          {contacts.length} {contacts.length === 1 ? 'contact' : 'contacts'} available
-          {user ? ' in your private account.' : ' in local preview mode.'}
+          {contacts.length} {contacts.length === 1 ? 'contact' : 'contacts'} saved
+          {user ? ' in your private account.' : ' on this device.'}
         </p>
 
         <div className="flex flex-col gap-2 pt-1">
@@ -157,30 +144,6 @@ export function SettingsView({
             <Download className="w-4 h-4" aria-hidden="true" />
             <span>Export CSV</span>
           </button>
-
-          {user ? (
-            <button
-              type="button"
-              disabled={seeding}
-              onClick={() => void handleSamples()}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-outline-variant/40 bg-transparent text-on-surface px-5 py-3 font-label text-sm font-medium hover:bg-surface-container-low transition-colors disabled:opacity-60 cursor-pointer"
-            >
-              <Sparkles className="w-4 h-4 text-primary" aria-hidden="true" />
-              <span>{seeding ? 'Adding samples...' : 'Load 5 sample contacts'}</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => {
-                onResetLocalPreview();
-                setFeedback('Preview contacts restored.');
-              }}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-outline-variant/40 bg-transparent text-on-surface px-5 py-3 font-label text-sm font-medium hover:bg-surface-container-low transition-colors cursor-pointer"
-            >
-              <RotateCcw className="w-4 h-4 text-primary" aria-hidden="true" />
-              <span>Reset sample preview</span>
-            </button>
-          )}
         </div>
 
         {feedback && (

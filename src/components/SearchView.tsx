@@ -80,42 +80,68 @@ export function SearchView({
         />
       </form>
 
-      <div className="flex items-center justify-between gap-3">
-        <span className="font-label text-xs font-medium text-on-surface-variant tabular-nums">
-          {filtered.length} {filtered.length === 1 ? 'saved contact' : 'saved contacts'}
-        </span>
+      {contacts.length > 0 && (
+        <div className="flex items-center justify-between gap-3">
+          <span className="font-label text-xs font-medium text-on-surface-variant tabular-nums">
+            {filtered.length} {filtered.length === 1 ? 'saved contact' : 'saved contacts'}
+          </span>
 
-        <div
-          role="group"
-          aria-label="Sort contacts"
-          className="inline-flex items-center gap-1 p-1 rounded-full bg-surface-container"
-        >
+          <div
+            role="group"
+            aria-label="Sort contacts"
+            className="inline-flex items-center gap-1 p-1 rounded-full bg-surface-container"
+          >
+            <button
+              type="button"
+              onClick={() => setSortMode('alpha')}
+              className={`px-3 py-1 rounded-full font-label text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                sortMode === 'alpha'
+                  ? 'bg-surface-container-lowest text-on-surface'
+                  : 'text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              A–Z
+            </button>
+            <button
+              type="button"
+              onClick={() => setSortMode('recent')}
+              className={`px-3 py-1 rounded-full font-label text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                sortMode === 'recent'
+                  ? 'bg-surface-container-lowest text-on-surface'
+                  : 'text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              Recent
+            </button>
+          </div>
+        </div>
+      )}
+
+      {contacts.length === 0 ? (
+        <div className="rounded-2xl bg-surface-container-lowest border border-outline-variant/30 px-6 py-10 flex flex-col items-center text-center gap-5">
+          <img
+            src="/pwa-192x192.png"
+            alt="Recall Buddy"
+            className="w-16 h-16 rounded-2xl shadow-sm shrink-0"
+          />
+          <div className="flex flex-col gap-1.5 max-w-sm">
+            <h2 className="font-headline text-xl font-bold text-on-surface">
+              Your memories start here
+            </h2>
+            <p className="font-body text-sm leading-relaxed text-on-surface-variant">
+              Save the people you meet and remember when and where you first met them.
+            </p>
+          </div>
           <button
             type="button"
-            onClick={() => setSortMode('alpha')}
-            className={`px-3 py-1 rounded-full font-label text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-              sortMode === 'alpha'
-                ? 'bg-surface-container-lowest text-on-surface'
-                : 'text-on-surface-variant hover:text-on-surface'
-            }`}
+            onClick={onAddContact}
+            className="inline-flex items-center gap-2 rounded-full bg-primary text-on-primary px-6 py-3 min-h-[48px] font-label text-sm font-semibold hover:bg-on-primary-container transition-colors active:scale-[0.98] cursor-pointer whitespace-nowrap"
           >
-            A–Z
-          </button>
-          <button
-            type="button"
-            onClick={() => setSortMode('recent')}
-            className={`px-3 py-1 rounded-full font-label text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-              sortMode === 'recent'
-                ? 'bg-surface-container-lowest text-on-surface'
-                : 'text-on-surface-variant hover:text-on-surface'
-            }`}
-          >
-            Recent
+            <UserPlus className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Add Your First Contact</span>
           </button>
         </div>
-      </div>
-
-      {filtered.length === 0 ? (
+      ) : filtered.length === 0 ? (
         <p className="font-body text-sm text-on-surface-variant text-center py-10">
           No contacts found with that name.
         </p>

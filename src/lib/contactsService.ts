@@ -9,18 +9,26 @@ import {
   setDoc,
   updateDoc,
   where,
-  writeBatch,
 } from 'firebase/firestore';
 import {
   ContactInput,
   ContactRecord,
-  STARTER_CONTACTS,
   makeSafeDocId,
   sanitizeContactInput,
 } from '../data/contacts';
 import { db, handleFirestoreError, OperationType } from './firebase';
 
 const LOCAL_STORAGE_KEY = 'recall_buddy_preview_contacts_v2';
+
+// Exact fingerprints of previously seeded local demo records so they are removed
+// without touching any real user-created contacts.
+const LEGACY_DEMO_FINGERPRINTS = new Set<string>([
+  'amina-yusuf|+234 803 412 8910',
+  'chidinma-okafor|+234 809 551 3402',
+  'ngozi-eze|+234 701 628 9431',
+  'tunde-adeyemi|+234 812 774 2056',
+  'sadiq-ibrahim|+234 806 398 1147',
+]);
 
 function toMillis(val: unknown): number {
   if (val && typeof val === 'object' && 'toMillis' in val && typeof (val as { toMillis: () => number }).toMillis === 'function') {
@@ -33,12 +41,18 @@ function toMillis(val: unknown): number {
 export function loadLocalContacts(): ContactRecord[] {
   try {
     const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-    if (!raw) return STARTER_CONTACTS;
+    if (!raw) return [];
     const parsed = JSON.parse(raw) as unknown;
-    if (!Array.isArray(parsed)) return STARTER_CONTACTS;
-    return parsed as ContactRecord[];
+    if (!Array.isArray(parsed)) return [];
+    return (parsed as ContactRecord[]).filter((record) => {
+      if (!record || typeof record !== 'object') return false;
+      const isLegacyDemo =
+        record.ownerId === 'local-preview' &&
+        LEGACY_DEMO_FINGERPRINTS.has(`${record.id}|${record.phone}`);
+      return !isLegacyDemo;
+    });
   } catch {
-    return STARTER_CONTACTS;
+    return [];
   }
 }
 
@@ -154,30 +168,5 @@ export async function deleteContactRemote(
     await deleteDoc(doc(db, 'users', uid, 'contacts', contactId));
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
-  }
-}
-
-export async function seedStarterContactsRemote(uid: string): Promise<number> {
-  const path = `users/${uid}/contacts`;
-  try {
-    const batch = writeBatch(db);
-    for (const contact of STARTER_CONTACTS) {
-      const ref = doc(db, 'users', uid, 'contacts', contact.id);
-      batch.set(ref, {
-        ownerId: uid,
-        name: contact.name,
-        phone: contact.phone,
-        avatarKey: contact.avatarKey,
-        dateMet: contact.dateMet,
-        whereMet: contact.whereMet,
-        notes: contact.notes,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-    }
-    await batch.commit();
-    return STARTER_CONTACTS.length;
-  } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, path);
   }
 }

@@ -18,7 +18,6 @@ import {
   CONTACT_LIMITS,
   ContactInput,
   ContactRecord,
-  PHONE_PICKER_PRESETS,
   formatShortDate,
   getTodayIso,
   getYesterdayIso,
@@ -68,7 +67,6 @@ export function AddContactView({
   const yesterday = getYesterdayIso();
   const pickerSupported = useMemo(() => isContactPickerSupported(), []);
 
-  const [selectedPresetId, setSelectedPresetId] = useState<string>('manual');
   const [name, setName] = useState('');
   const [countryCode, setCountryCode] = useState('+234');
   const [localPhone, setLocalPhone] = useState('');
@@ -118,33 +116,6 @@ export function AddContactView({
     }
   };
 
-  const handleSelectPreset = (presetId: string) => {
-    setError(null);
-    setPickerNotice(null);
-    setNativePhones([]);
-    setSavedResult(null);
-    setSelectedPresetId(presetId);
-
-    if (presetId === 'manual') {
-      setName('');
-      setLocalPhone('');
-      setCountryCode('+234');
-      setAvatarKey('initials');
-      setFromExistingPhoneContact(false);
-      setSaveToPhone(true);
-      return;
-    }
-
-    const found = PHONE_PICKER_PRESETS.find((p) => p.id === presetId);
-    if (found) {
-      setName(found.name);
-      applyFullPhoneToInputs(found.phone);
-      setAvatarKey(found.avatarKey);
-      setFromExistingPhoneContact(false);
-      setSaveToPhone(true);
-    }
-  };
-
   const handlePickNativeContact = async () => {
     setError(null);
     setPickerNotice(null);
@@ -157,7 +128,6 @@ export function AddContactView({
         return;
       }
       if (result.status === 'selected') {
-        setSelectedPresetId('native');
         setName(result.name);
         setNativePhones(result.phones);
         if (result.phones[0]) {
@@ -176,7 +146,6 @@ export function AddContactView({
       }
 
       setPickerNotice(result.message);
-      setSelectedPresetId('manual');
     } finally {
       setPicking(false);
     }
@@ -188,7 +157,6 @@ export function AddContactView({
     setError(null);
     setPickerNotice(null);
     setNativePhones([]);
-    setSelectedPresetId('manual');
     setName('');
     setLocalPhone('');
     setCountryCode('+234');
@@ -504,48 +472,6 @@ export function AddContactView({
             {pickerNotice}
           </p>
         )}
-
-        <div className="grid grid-cols-4 gap-2 pt-0.5">
-          {PHONE_PICKER_PRESETS.map((preset) => {
-            const active = selectedPresetId === preset.id;
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => handleSelectPreset(preset.id)}
-                className={`rounded-xl border p-2 flex flex-col items-center gap-1 text-center transition-colors cursor-pointer ${
-                  active
-                    ? 'bg-secondary-container border-primary/50 text-on-secondary-container'
-                    : 'bg-surface-container-lowest border-outline-variant/40 text-on-surface hover:bg-surface-container-low'
-                }`}
-              >
-                <Avatar name={preset.name} avatarKey={preset.avatarKey} size="sm" />
-                <span className="font-label text-xs font-medium leading-tight truncate max-w-full">
-                  {preset.shortName}
-                </span>
-              </button>
-            );
-          })}
-
-          <button
-            type="button"
-            aria-pressed={selectedPresetId === 'manual'}
-            onClick={() => handleSelectPreset('manual')}
-            className={`rounded-xl border p-2 flex flex-col items-center justify-center gap-1 text-center transition-colors cursor-pointer ${
-              selectedPresetId === 'manual'
-                ? 'bg-secondary-container border-primary/50 text-on-secondary-container'
-                : 'bg-surface-container-lowest border-outline-variant/40 text-on-surface hover:bg-surface-container-low'
-            }`}
-          >
-            <div className="w-10 h-10 rounded-full bg-surface-container text-primary flex items-center justify-center">
-              <UserIcon className="w-5 h-5" aria-hidden="true" />
-            </div>
-            <span className="font-label text-xs font-medium leading-tight">
-              New
-            </span>
-          </button>
-        </div>
       </section>
 
       {nativePhones.length > 1 && (
@@ -588,7 +514,7 @@ export function AddContactView({
               maxLength={CONTACT_LIMITS.nameMax}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g., Kemi Adewale"
+              placeholder="Enter full name"
               className="w-full rounded-xl bg-surface-container-lowest border border-outline-variant/60 pl-11 pr-4 py-3.5 font-body text-base text-on-surface placeholder:text-on-surface-variant/70 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
             />
           </div>
@@ -726,7 +652,7 @@ export function AddContactView({
               maxLength={CONTACT_LIMITS.whereMetMax}
               value={whereMet}
               onChange={(e) => setWhereMet(e.target.value)}
-              placeholder="e.g., Terra Kulture, Victoria Island"
+              placeholder="Where did you meet?"
               className="w-full rounded-xl bg-surface-container-lowest border border-outline-variant/60 pl-11 pr-4 py-3.5 font-body text-base text-on-surface placeholder:text-on-surface-variant/70 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
             />
           </div>

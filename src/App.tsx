@@ -4,7 +4,6 @@ import { X } from 'lucide-react';
 import {
   ContactInput,
   ContactRecord,
-  STARTER_CONTACTS,
   makeSafeDocId,
 } from './data/contacts';
 import { auth, googleProvider } from './lib/firebase';
@@ -13,7 +12,6 @@ import {
   deleteContactRemote,
   loadLocalContacts,
   saveLocalContacts,
-  seedStarterContactsRemote,
   subscribeUserContacts,
   updateContactRemote,
 } from './lib/contactsService';
@@ -41,7 +39,6 @@ function RecallBuddyApp() {
   const [previousTab, setPreviousTab] = useState<'home' | 'search' | 'settings'>('home');
   const [selectedContactId, setSelectedContactId] = useState<string | null>(null);
   const [syncBannerDismissed, setSyncBannerDismissed] = useState(false);
-  const [seeding, setSeeding] = useState(false);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
@@ -227,21 +224,6 @@ function RecallBuddyApp() {
     [user, previousTab]
   );
 
-  const handleLoadSamples = useCallback(async () => {
-    if (!user) return;
-    setSeeding(true);
-    try {
-      await seedStarterContactsRemote(user.uid);
-    } finally {
-      setSeeding(false);
-    }
-  }, [user]);
-
-  const handleResetLocalPreview = useCallback(() => {
-    setLocalContacts(STARTER_CONTACTS);
-    saveLocalContacts(STARTER_CONTACTS);
-  }, []);
-
   const showMobileBottomNav = screen !== 'add';
 
   return (
@@ -280,7 +262,7 @@ function RecallBuddyApp() {
         {!user && authReady && !syncBannerDismissed && screen === 'home' && (
           <div className="mb-4 rounded-2xl bg-surface-container-low border border-outline-variant/30 px-4 py-2.5 flex items-center justify-between gap-3">
             <p className="font-body text-xs sm:text-sm text-on-secondary-container min-w-0">
-              Previewing sample contacts locally.
+              Sign in with Google to back up and sync your contacts.
             </p>
             <div className="flex items-center gap-2 shrink-0">
               <button
@@ -306,12 +288,9 @@ function RecallBuddyApp() {
           <HomeView
             contacts={contacts}
             loading={Boolean(user && loadingRemote)}
-            isSignedIn={Boolean(user)}
             onSelectContact={handleSelectContact}
             onAddContact={handleOpenAdd}
             onViewAll={() => navigateTab('search')}
-            onLoadSamples={handleLoadSamples}
-            seeding={seeding}
           />
         )}
 
@@ -370,9 +349,6 @@ function RecallBuddyApp() {
             contacts={contacts}
             onSignIn={handleSignIn}
             onSignOut={handleSignOut}
-            onLoadSamples={handleLoadSamples}
-            onResetLocalPreview={handleResetLocalPreview}
-            seeding={seeding}
           />
         )}
       </main>

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Search, UserPlus, Sparkles } from 'lucide-react';
+import { Search, UserPlus } from 'lucide-react';
 import { ContactRecord } from '../data/contacts';
 import { ContactCard } from './ContactCard';
 import { PWAInstallButton } from './PWAInstallButton';
@@ -7,23 +7,17 @@ import { PWAInstallButton } from './PWAInstallButton';
 interface HomeViewProps {
   contacts: ContactRecord[];
   loading: boolean;
-  isSignedIn: boolean;
   onSelectContact: (contactId: string) => void;
   onAddContact: () => void;
   onViewAll: () => void;
-  onLoadSamples: () => Promise<void>;
-  seeding: boolean;
 }
 
 export function HomeView({
   contacts,
   loading,
-  isSignedIn,
   onSelectContact,
   onAddContact,
   onViewAll,
-  onLoadSamples,
-  seeding,
 }: HomeViewProps) {
   const [query, setQuery] = useState('');
 
@@ -44,7 +38,14 @@ export function HomeView({
     <div className="flex flex-col gap-5">
       <header className="flex items-center justify-between gap-3 pt-2">
         <div className="min-w-0 flex-1">
-          <p className="font-label text-xs font-medium text-primary lg:hidden">Recall Buddy</p>
+          <div className="flex items-center gap-2 lg:hidden mb-0.5">
+            <img
+              src="/pwa-192x192.png"
+              alt="Recall Buddy"
+              className="w-6 h-6 rounded-lg shrink-0"
+            />
+            <p className="font-label text-xs font-medium text-primary">Recall Buddy</p>
+          </div>
           <h1 className="font-headline text-[28px] leading-[34px] lg:text-[32px] lg:leading-[38px] font-bold tracking-[-0.35px] text-on-surface">
             Recently Met
           </h1>
@@ -78,21 +79,29 @@ export function HomeView({
         />
       </form>
 
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="font-headline text-[17px] leading-[22px] font-semibold text-on-surface">
-          {query.trim() ? 'Matching contacts' : 'Saved contacts'}
-        </h2>
-        <div className="flex items-center gap-3">
-          <PWAInstallButton variant="compact" />
-          <button
-            type="button"
-            onClick={onViewAll}
-            className="font-label text-xs font-medium text-primary hover:underline cursor-pointer whitespace-nowrap py-1 tabular-nums"
-          >
-            View all ({contacts.length})
-          </button>
+      {contacts.length > 0 && (
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-headline text-[17px] leading-[22px] font-semibold text-on-surface">
+            {query.trim() ? 'Matching contacts' : 'Saved contacts'}
+          </h2>
+          <div className="flex items-center gap-3">
+            <PWAInstallButton variant="compact" />
+            <button
+              type="button"
+              onClick={onViewAll}
+              className="font-label text-xs font-medium text-primary hover:underline cursor-pointer whitespace-nowrap py-1 tabular-nums"
+            >
+              View all ({contacts.length})
+            </button>
+          </div>
         </div>
-      </div>
+      )}
+
+      {contacts.length === 0 && !loading && (
+        <div className="flex justify-end -mt-2 empty:hidden">
+          <PWAInstallButton variant="compact" />
+        </div>
+      )}
 
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3" aria-label="Loading contacts">
@@ -104,38 +113,28 @@ export function HomeView({
           ))}
         </div>
       ) : contacts.length === 0 ? (
-        <div className="rounded-2xl bg-surface-container-lowest border border-outline-variant/30 p-8 flex flex-col items-center text-center gap-4">
-          <div className="w-12 h-12 rounded-full bg-secondary-container text-primary flex items-center justify-center">
-            <Sparkles className="w-6 h-6" aria-hidden="true" />
-          </div>
-          <div className="flex flex-col gap-1 max-w-sm">
-            <h3 className="font-headline text-lg font-semibold text-on-surface">
-              Your memory list is empty
-            </h3>
-            <p className="font-body text-sm text-on-surface-variant">
-              Add someone you recently met to remember the date, place, and details.
+        <div className="rounded-2xl bg-surface-container-lowest border border-outline-variant/30 px-6 py-10 sm:py-12 flex flex-col items-center text-center gap-5">
+          <img
+            src="/pwa-192x192.png"
+            alt="Recall Buddy"
+            className="w-16 h-16 rounded-2xl shadow-sm shrink-0"
+          />
+          <div className="flex flex-col gap-1.5 max-w-sm">
+            <h2 className="font-headline text-xl font-bold text-on-surface">
+              Your memories start here
+            </h2>
+            <p className="font-body text-sm leading-relaxed text-on-surface-variant">
+              Save the people you meet and remember when and where you first met them.
             </p>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={onAddContact}
-              className="inline-flex items-center gap-2 rounded-full bg-primary text-on-primary px-5 py-2.5 font-label text-sm font-semibold hover:bg-on-primary-container transition-colors cursor-pointer whitespace-nowrap"
-            >
-              <UserPlus className="w-4 h-4" aria-hidden="true" />
-              <span>Add first contact</span>
-            </button>
-            {isSignedIn && (
-              <button
-                type="button"
-                disabled={seeding}
-                onClick={() => void onLoadSamples()}
-                className="inline-flex items-center gap-2 rounded-full bg-secondary-container text-on-secondary-container px-5 py-2.5 font-label text-sm font-semibold hover:bg-primary-container hover:text-on-primary-container transition-colors cursor-pointer disabled:opacity-60 whitespace-nowrap"
-              >
-                <span>{seeding ? 'Adding...' : 'Load 5 sample contacts'}</span>
-              </button>
-            )}
-          </div>
+          <button
+            type="button"
+            onClick={onAddContact}
+            className="inline-flex items-center gap-2 rounded-full bg-primary text-on-primary px-6 py-3 min-h-[48px] font-label text-sm font-semibold hover:bg-on-primary-container transition-colors active:scale-[0.98] cursor-pointer whitespace-nowrap"
+          >
+            <UserPlus className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Add Your First Contact</span>
+          </button>
         </div>
       ) : filtered.length === 0 ? (
         <div className="rounded-2xl bg-surface-container-lowest border border-outline-variant/30 p-8 text-center">
